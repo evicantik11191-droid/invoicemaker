@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>Invoice Maker</title>
+<meta name="description" content="Invoice Maker by Agasta Studio: buat, simpan, dan cetak invoice secara offline.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoice Maker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Invoice Maker by Agasta Studio</title>
 <style>
 :root{
   --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;
@@ -92,11 +99,18 @@ textarea{resize:vertical;min-height:64px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .editor-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}
 .preview-col{position:sticky;top:78px}
-.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fcfdff;display:grid;grid-template-columns:80px 1fr auto 34px;gap:8px;align-items:center}
-.it .desc{grid-column:1/-1}
-.it .lt{font-weight:700;text-align:right;white-space:nowrap;font-size:13px}
-.it .x{border:0;background:#fee2e2;color:var(--danger);border-radius:8px;height:34px;cursor:pointer;font-size:18px;line-height:1}
-.it small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fcfdff;display:flex;flex-direction:column;gap:8px}
+.it input{padding:8px 9px}
+.it-top{display:flex;gap:8px;align-items:center}
+.it-top .desc{flex:1;min-width:0}
+.it-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it-grid.no-dur{grid-template-columns:1fr}
+.it-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.it-bot{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.it .lt{font-weight:700;text-align:right;white-space:nowrap;font-size:13.5px;padding-bottom:8px;color:var(--ink)}
+.it .lt span{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.it .x{border:0;background:#fee2e2;color:var(--danger);border-radius:8px;width:36px;height:38px;flex:none;cursor:pointer;font-size:18px;line-height:1}
+.it small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
 .asset{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .asset:first-of-type{border-top:0;padding-top:0}
 .thumb{width:84px;height:84px;flex:none;border-radius:12px;border:1px dashed #cbd5e1;display:grid;place-items:center;color:#94a3b8;font-size:11px;text-align:center;
@@ -142,6 +156,7 @@ input[type=color]{width:100%;height:42px;padding:3px;border-radius:10px;border:1
 .p-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center}
 .p-kv span:nth-child(odd){color:#64748b}
 .p-kv span:nth-child(even){text-align:right;font-weight:600}
+.p-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.p-tbl{width:100%;border-collapse:collapse}
 .p-tbl th{background:var(--ac);color:#fff;text-align:left;padding:9px 10px;font-size:11.5px;letter-spacing:.05em;font-weight:700}
 .p-tbl th:first-child{border-radius:8px 0 0 8px}.p-tbl th:last-child{border-radius:0 8px 8px 0}
@@ -185,7 +200,7 @@ table.p-tbl{width:100%;border-collapse:collapse}
   .p-foot{flex-direction:column;align-items:stretch}.p-sign{margin:0 auto}
   .ir-amt{text-align:left}
 }
-@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat .v{font-size:16px}.g2{grid-template-columns:1fr}.g2.keep{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat .v{font-size:16px}.g2{grid-template-columns:1fr}.g2.keep{grid-template-columns:1fr 1fr}.it-grid{grid-template-columns:1fr}.p-tbl th,.p-tbl td{padding:8px 6px;font-size:12px}}
 
 /* ---------- Cetak ---------- */
 @page{size:A4;margin:10mm}
@@ -197,6 +212,8 @@ table.p-tbl{width:100%;border-collapse:collapse}
   .editor-grid{display:block!important}
   .preview-col{display:block!important;position:static!important}
   #paper{border:0;box-shadow:none;border-radius:0}
+  .p-tbl-wrap{overflow:visible!important}
+  .p-tbl th,.p-tbl td{padding:10px!important;font-size:13px!important}
 }
 </style>
 </head>
@@ -254,8 +271,10 @@ table.p-tbl{width:100%;border-collapse:collapse}
           </div>
 
           <div class="card">
-            <h3><span class="n">3</span>Item</h3>
+            <h3><span class="n">3</span>Item<label class="sw" style="margin-left:auto;font-weight:500"><input type="checkbox" id="showDuration"><span>Kolom durasi</span></label></h3>
             <div id="items"></div>
+            <datalist id="qtyUnits"><option value="unit"><option value="pcs"><option value="set"><option value="paket"><option value="pax"><option value="orang"></datalist>
+            <datalist id="durUnits"><option value="hari"><option value="jam"><option value="minggu"><option value="bulan"><option value="tahun"><option value="sesi"><option value="event"></datalist>
             <button class="btn sec" id="addItem" type="button">+ Tambah item</button>
             <div class="g2 keep" style="margin-top:6px">
               <div class="field"><label>Pajak / PPN (%)</label><input type="number" id="tax" min="0" step="0.01" value="0" inputmode="decimal"></div>
@@ -373,8 +392,25 @@ function money(n,c){
   catch(e){return c+' '+Number(n).toFixed(d)}
 }
 function fmtDate(s,short){if(!s)return '-';var d=new Date(s+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:short?'short':'long',year:'numeric'})}
+function hasDurVal(i){return i.dur!==''&&i.dur!==null&&i.dur!==undefined}
+function itemDur(i,inv){
+  if(inv&&inv.showDuration===false)return 1;
+  if(!hasDurVal(i))return 1;
+  var n=Number(i.dur);
+  return isNaN(n)?1:n;
+}
+function itemTotal(i,inv){return (+i.qty||0)*itemDur(i,inv)*(+i.price||0)}
+function fmtQty(i){
+  var q=+i.qty||0,u=(i.qtyUnit||'').trim();
+  return q+(u?' '+u:'');
+}
+function fmtDur(i){
+  if(!hasDurVal(i))return '-';
+  var d=Number(i.dur)||0,u=(i.durUnit||'').trim();
+  return d+(u?' '+u:'');
+}
 function calc(inv){
-  var sub=inv.items.reduce(function(a,i){return a+(+i.qty||0)*(+i.price||0)},0);
+  var sub=inv.items.reduce(function(a,i){return a+itemTotal(i,inv)},0);
   var disc=Math.min(+inv.discount||0,sub),base=sub-disc,tax=base*((+inv.tax||0)/100);
   return {sub:sub,disc:disc,tax:tax,total:base+tax};
 }
@@ -385,14 +421,28 @@ function nextNumber(){
   invoices.forEach(function(i){var m=re.exec(i.number);if(m)max=Math.max(max,parseInt(m[1],10))});
   return p+'-'+String(max+1).padStart(4,'0');
 }
+function newItem(){return {desc:'',qty:1,qtyUnit:'unit',dur:1,durUnit:'hari',price:0}}
+function nextItem(){
+  var last=cur&&cur.items&&cur.items.length?cur.items[cur.items.length-1]:null;
+  return {desc:'',qty:1,qtyUnit:last?last.qtyUnit:'unit',dur:1,durUnit:last?last.durUnit:'hari',price:0};
+}
 function normalize(inv){
   var d={showLogo:true,showStamp:true,showSign:true,logoSize:60,stampSize:100,signSize:70,accent:DEF_ACCENT};
   Object.keys(d).forEach(function(k){if(inv[k]===undefined)inv[k]=d[k]});
+  if(inv.showDuration===undefined){
+    inv.showDuration=Array.isArray(inv.items)&&inv.items.some(function(i){return i.dur!==undefined});
+  }
+  if(!Array.isArray(inv.items)||!inv.items.length)inv.items=[newItem()];
+  inv.items.forEach(function(i){
+    if(i.qtyUnit===undefined)i.qtyUnit='';
+    if(i.dur===undefined)i.dur=1;
+    if(i.durUnit===undefined)i.durUnit='hari';
+  });
   return inv;
 }
 function blank(){
   return normalize({id:uid(),number:nextNumber(),status:'belum',date:today(),due:addDays(today(),14),currency:'IDR',
-    clientName:'',clientAddress:'',clientContact:'',items:[{desc:'',qty:1,price:0}],tax:settings.tax||0,discount:0,notes:settings.notes||''});
+    showDuration:true,clientName:'',clientAddress:'',clientContact:'',items:[newItem()],tax:settings.tax||0,discount:0,notes:settings.notes||''});
 }
 function clone(o){return JSON.parse(JSON.stringify(o))}
 
@@ -459,6 +509,7 @@ function removeWhite(u){
 var FIELDS=['number','status','date','due','currency','accent','clientName','clientAddress','clientContact','tax','discount','notes'];
 function fillForm(){
   FIELDS.forEach(function(f){$(f).value=cur[f]});
+  $('showDuration').checked=!!cur.showDuration;
   ASSETS.forEach(function(a){$('show_'+a.key).checked=!!cur[a.showProp];$('size_'+a.key).value=cur[a.sizeProp]});
   $('signer').value=settings.signer||'';$('signerTitle').value=settings.signerTitle||'';
   refreshThumbs();renderItems();renderPreview();
@@ -466,24 +517,50 @@ function fillForm(){
 function readForm(){
   FIELDS.forEach(function(f){cur[f]=$(f).value});
   cur.number=cur.number.trim();
+  cur.showDuration=$('showDuration').checked;
   ASSETS.forEach(function(a){cur[a.showProp]=$('show_'+a.key).checked;cur[a.sizeProp]=+$('size_'+a.key).value});
 }
 function renderItems(){
   var box=$('items');box.innerHTML='';
+  var useDur=!!cur.showDuration;
   cur.items.forEach(function(it,idx){
     var row=document.createElement('div');row.className='it';
-    row.innerHTML='<input class="desc" placeholder="Deskripsi barang / jasa" value="'+esc(it.desc)+'">'+
-      '<div><small>Jumlah</small><input type="number" min="0" step="any" inputmode="decimal" value="'+esc(it.qty)+'"></div>'+
-      '<div><small>Harga satuan</small><input type="number" min="0" step="any" inputmode="decimal" value="'+esc(it.price)+'"></div>'+
-      '<div class="lt"></div>'+
-      '<button type="button" class="x" aria-label="Hapus item">&times;</button>';
-    var ins=row.querySelectorAll('input'),lt=row.querySelector('.lt');
-    function upd(){lt.textContent=money((+it.qty||0)*(+it.price||0),cur.currency)}
-    ins[0].oninput=function(){it.desc=this.value;renderPreview()};
-    ins[1].oninput=function(){it.qty=this.value;upd();renderPreview()};
-    ins[2].oninput=function(){it.price=this.value;upd();renderPreview()};
+    row.innerHTML=
+      '<div class="it-top">'+
+        '<input class="desc" placeholder="Deskripsi barang / jasa (mis. Sewa HT)" value="'+esc(it.desc)+'">'+
+        '<button type="button" class="x" aria-label="Hapus item">&times;</button>'+
+      '</div>'+
+      '<div class="it-grid'+(useDur?'':' no-dur')+'">'+
+        '<div><small>Jumlah &amp; satuan</small><div class="it-pair">'+
+          '<input class="f-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1" value="'+esc(it.qty)+'">'+
+          '<input class="f-qu" type="text" list="qtyUnits" placeholder="unit" value="'+esc(it.qtyUnit||'')+'">'+
+        '</div></div>'+
+        (useDur?'<div><small>Durasi / lama</small><div class="it-pair">'+
+          '<input class="f-dur" type="number" min="0" step="any" inputmode="decimal" placeholder="1" value="'+esc(it.dur===undefined?'':it.dur)+'">'+
+          '<input class="f-du" type="text" list="durUnits" placeholder="hari" value="'+esc(it.durUnit||'')+'">'+
+        '</div></div>':'')+
+      '</div>'+
+      '<div class="it-bot">'+
+        '<div><small>'+(useDur?'Harga satuan (per unit / durasi)':'Harga satuan')+'</small>'+
+          '<input class="f-price" type="number" min="0" step="any" inputmode="decimal" value="'+esc(it.price)+'"></div>'+
+        '<div class="lt"></div>'+
+      '</div>';
+    var lt=row.querySelector('.lt');
+    function upd(){
+      var sub=itemTotal(it,cur);
+      var hint=useDur&&hasDurVal(it)?(fmtQty(it)+' \u00d7 '+fmtDur(it)):fmtQty(it);
+      lt.innerHTML='<span>'+esc(hint)+'</span>'+esc(money(sub,cur.currency));
+    }
+    row.querySelector('.desc').oninput=function(){it.desc=this.value;renderPreview()};
+    row.querySelector('.f-qty').oninput=function(){it.qty=this.value;upd();renderPreview()};
+    row.querySelector('.f-qu').oninput=function(){it.qtyUnit=this.value;upd();renderPreview()};
+    if(useDur){
+      row.querySelector('.f-dur').oninput=function(){it.dur=this.value;upd();renderPreview()};
+      row.querySelector('.f-du').oninput=function(){it.durUnit=this.value;upd();renderPreview()};
+    }
+    row.querySelector('.f-price').oninput=function(){it.price=this.value;upd();renderPreview()};
     row.querySelector('.x').onclick=function(){
-      if(cur.items.length>1)cur.items.splice(idx,1);else cur.items=[{desc:'',qty:1,price:0}];
+      if(cur.items.length>1)cur.items.splice(idx,1);else cur.items=[newItem()];
       renderItems();renderPreview();
     };
     upd();box.appendChild(row);
@@ -564,10 +641,13 @@ function initSigPad(){
 /* ---------- Pratinjau kertas ---------- */
 function paperHTML(inv,s){
   var t=calc(inv),c=inv.currency,st=statusOf(inv);
+  var useDur=!!inv.showDuration,cols=useDur?5:4;
   var rows=inv.items.filter(function(i){return i.desc||+i.price}).map(function(i){
-    var line=(+i.qty||0)*(+i.price||0);
-    return '<tr><td>'+esc(i.desc)+'</td><td class="r">'+esc(+i.qty||0)+'</td><td class="r">'+money(+i.price||0,c)+'</td><td class="r">'+money(line,c)+'</td></tr>';
-  }).join('')||'<tr><td colspan="4" style="color:#94a3b8;text-align:center;padding:20px">Belum ada item</td></tr>';
+    var line=itemTotal(i,inv);
+    return '<tr><td>'+esc(i.desc)+'</td><td class="r">'+esc(fmtQty(i))+'</td>'+
+      (useDur?'<td class="r">'+esc(fmtDur(i))+'</td>':'')+
+      '<td class="r">'+money(+i.price||0,c)+'</td><td class="r">'+money(line,c)+'</td></tr>';
+  }).join('')||'<tr><td colspan="'+cols+'" style="color:#94a3b8;text-align:center;padding:20px">Belum ada item</td></tr>';
   var logo=(s.logo&&inv.showLogo)?'<img src="'+esc(s.logo)+'" alt="" style="height:'+(+inv.logoSize||60)+'px;max-width:230px">':'';
   var hasSt=s.stamp&&inv.showStamp,hasSg=s.sign&&inv.showSign;
   var sh=+inv.stampSize||100,gh=+inv.signSize||70,ah=Math.max(hasSt?sh:0,hasSg?gh:0,36)+10;
@@ -583,7 +663,7 @@ function paperHTML(inv,s){
     '<div class="p-info"><div><h4>Ditagihkan kepada</h4><div class="cn">'+esc(inv.clientName||'-')+'</div><div class="ca">'+esc(inv.clientAddress)+(inv.clientContact?'\n'+esc(inv.clientContact):'')+'</div></div>'+
       '<div class="p-kv"><span>No. invoice</span><span>'+esc(inv.number||'-')+'</span><span>Tanggal</span><span>'+fmtDate(inv.date)+'</span>'+
       '<span>Jatuh tempo</span><span>'+fmtDate(inv.due)+'</span><span>Status</span><span><span class="pill '+st+'">'+STATUS_TXT[st]+'</span></span></div></div>'+
-    '<table class="p-tbl"><thead><tr><th>DESKRIPSI</th><th class="r">JML</th><th class="r">HARGA</th><th class="r">TOTAL</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="p-tbl-wrap"><table class="p-tbl"><thead><tr><th>DESKRIPSI</th><th class="r">JML</th>'+(useDur?'<th class="r">DURASI</th>':'')+'<th class="r">HARGA</th><th class="r">TOTAL</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<div class="p-tot"><div><span>Subtotal</span><span>'+money(t.sub,c)+'</span></div>'+
       (t.disc?'<div><span>Diskon</span><span>-'+money(t.disc,c)+'</span></div>':'')+
       (+inv.tax?'<div><span>Pajak ('+esc(+inv.tax)+'%)</span><span>'+money(t.tax,c)+'</span></div>':'')+
@@ -609,7 +689,9 @@ $('signerTitle').addEventListener('change',function(){settings.signerTitle=this.
   var b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Warna '+c);
   b.onclick=function(){$('accent').value=c;renderPreview()};$('swatches').appendChild(b);
 });
-$('addItem').onclick=function(){cur.items.push({desc:'',qty:1,price:0});renderItems();renderPreview()};
+$('addItem').onclick=function(){cur.items.push(nextItem());renderItems();renderPreview()};
+$('showDuration').addEventListener('change',function(){cur.showDuration=this.checked;renderItems();renderPreview()});
+$('currency').addEventListener('change',function(){cur.currency=this.value;renderItems()});
 $('seg').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var m=b.getAttribute('data-m');
   $('view-editor').className='view active m-'+m;
@@ -745,6 +827,9 @@ $('saveSettings').onclick=function(){
 buildNav();buildAssets();initSigPad();fillSettings();
 cur=blank();fillForm();
 show('home');
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
 })();
 </script>
 </body>
