@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win nsis",
-    "build:mac": "electron-builder --mac dmg",
+    "build:mac": "electron-builder --mac dmg --x64 --arm64",
+    "build:mac:intel": "electron-builder --mac dmg --x64",
     "cap:add-android": "npx cap add android && node scripts/patch-android.js",
     "cap:sync": "npx cap sync android",
     "cap:open-android": "npx cap open android"
@@ -29,10 +30,46 @@
     "appId": "com.agastastudio.invoicemaker",
     "productName": "Invoice Maker",
     "copyright": "Copyright © 2026 Agasta Studio",
-    "files": ["main.js", "www/**/*", "build/icon.png"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "icon": "build/icon.ico", "target": [{ "target": "nsis", "arch": ["x64"] }] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "mac": { "icon": "build/icon.png", "category": "public.app-category.business", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }] }
+    "files": [
+      "main.js",
+      "www/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.business",
+      "minimumSystemVersion": "11.0.0",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    }
   }
 }
