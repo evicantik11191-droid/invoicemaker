@@ -1,0 +1,36 @@
+{
+  "name": "invoice-maker",
+  "version": "1.0.0",
+  "description": "Aplikasi pembuat invoice offline untuk Windows, macOS, dan Android",
+  "main": "main.js",
+  "author": "Anda",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "cap:add-android": "npx cap add android && node scripts/patch-android.js",
+    "cap:sync": "npx cap sync android",
+    "cap:open-android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/share": "^6.0.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.example.invoicemaker",
+    "productName": "Invoice Maker",
+    "files": ["main.js", "www/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "category": "public.app-category.business", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }] }
+  }
+}
