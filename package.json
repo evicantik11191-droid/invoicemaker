@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Aplikasi pembuat invoice offline untuk Windows, macOS, dan Android",
   "main": "main.js",
-  "author": "Anda",
+  "author": "Agasta Studio",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -21,16 +21,18 @@
     "@capacitor/share": "^6.0.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "com.example.invoicemaker",
+    "appId": "com.agastastudio.invoicemaker",
     "productName": "Invoice Maker",
-    "files": ["main.js", "www/**/*"],
-    "directories": { "output": "dist" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "copyright": "Copyright © 2026 Agasta Studio",
+    "files": ["main.js", "www/**/*", "build/icon.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "icon": "build/icon.ico", "target": [{ "target": "nsis", "arch": ["x64"] }] },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "mac": { "category": "public.app-category.business", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }] }
+    "mac": { "icon": "build/icon.png", "category": "public.app-category.business", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }] }
   }
 }

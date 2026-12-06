@@ -7,7 +7,8 @@ function createWindow() {
     height: 860,
     minWidth: 760,
     minHeight: 560,
-    title: 'Invoice Maker',
+    title: 'Invoice Maker by Agasta Studio',
+    icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

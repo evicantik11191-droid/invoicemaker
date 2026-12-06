@@ -1,4 +1,4 @@
-# Invoice Maker
+# Invoice Maker by Agasta Studio
 
 Aplikasi pembuat invoice offline (data tersimpan di perangkat). Satu kode sumber (`www/index.html`) dibungkus untuk tiga platform.
 
@@ -59,4 +59,7 @@ Untuk rilis ke Play Store, buat signed build (Build > Generate Signed Bundle / A
 - Kode Android ini belum diuji pada perangkat sungguhan. Jika build gagal atau tombol cetak tidak bereaksi, kirim log/pesan error-nya.
 
 ## Ikon & nama
-Ganti `appId` dan `productName` di `package.json` serta `capacitor.config.json`. Tambahkan ikon: `build/icon.ico` (Windows), `build/icon.icns` (Mac), dan gunakan `@capacitor/assets` untuk Android.
+Logo ada di `assets/logo.svg`. Ikon sudah disiapkan:
+- Windows: `build/icon.ico`; Mac: `build/icon.png` (1024 px, dikonversi otomatis jadi .icns oleh electron-builder).
+- Android: `assets/icon-only.png`, `icon-foreground.png`, `icon-background.png`, `splash.png`, `splash-dark.png`. Workflow GitHub membuat semua ukuran ikon Android otomatis lewat `capacitor-assets`. Build manual: `npx capacitor-assets generate --android`.
+Untuk mengganti logo, ganti file-file tersebut dengan desain Anda (nama file tetap sama, ukuran 1024 px untuk ikon dan 2732 px untuk splash). Nama paket (`appId`) adalah `com.agastastudio.invoicemaker`; ubah di `package.json` dan `capacitor.config.json` jika perlu.
