@@ -7,6 +7,18 @@ Fitur: profil bisnis + logo, nomor invoice otomatis, item/jumlah/harga, pajak, d
 ## Coba cepat
 Buka `www/index.html` di browser. Tidak perlu instalasi.
 
+## Jadikan website (gratis, tanpa hosting sendiri)
+Aplikasi ini adalah halaman web statis (folder `www`), jadi bisa langsung online lewat **GitHub Pages**:
+1. Di repositori GitHub: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+2. Jalankan workflow **Publikasi website (GitHub Pages)** (tab Actions > Run workflow), atau cukup push perubahan ke `main`.
+3. Alamat website muncul di hasil run tersebut, biasanya `https://NAMA-AKUN.github.io/NAMA-REPO/`.
+4. Buka alamat itu di HP atau komputer. Di Chrome/Edge pilih **Instal aplikasi** / **Tambahkan ke layar utama** supaya terpasang seperti aplikasi dan bisa dipakai offline.
+
+Catatan penting:
+- GitHub Pages gratis hanya untuk repositori **publik** (kode terlihat orang lain, tapi data invoice tidak pernah ada di repositori).
+- Data invoice, logo, stempel, dan tanda tangan disimpan di **browser masing-masing perangkat** (tidak ada server). Data di HP dan di laptop tidak otomatis sama, dan menghapus data browser akan menghapusnya. Rutin pakai **Ekspor cadangan** di halaman Daftar.
+- Domain sendiri (misalnya `invoice.namaanda.com`) bisa dipasang nanti lewat Settings > Pages > Custom domain.
+
 ## Build otomatis lewat GitHub (disarankan)
 Tidak perlu Windows, Mac, atau Android Studio sendiri.
 1. Buat repositori baru di github.com, lalu unggah seluruh isi folder ini (termasuk folder `.github`).
