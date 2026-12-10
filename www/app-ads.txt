@@ -1,0 +1,3 @@
+# Ganti pub-0000000000000000 dengan Publisher ID Google AdMob Anda
+# Pastikan URL Website Developer di Google Play Console mengarah ke domain tempat file ini di-host
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

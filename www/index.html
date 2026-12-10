@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Invoice Maker by Agasta Studio: buat, simpan, dan cetak invoice secara offline.">
+<meta name="description" content="Invoice, Nota & Tanda Terima Maker by Agasta Studio: buat, simpan, dan cetak dokumen bisnis secara offline.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Invoice Maker">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Invoice Maker by Agasta Studio</title>
+<title>Invoice, Nota &amp; Tanda Terima by Agasta Studio</title>
+<script src="admob-config.js"></script>
 <style>
 :root{
   --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;
@@ -22,6 +23,9 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+body.has-ad-banner .content{padding-bottom:136px}
+body.has-ad-banner .tabbar{bottom:58px}
+body.has-ad-banner .toast{bottom:148px}
 button{font:inherit}
 h1,h2,h3{margin:0}
 
@@ -48,15 +52,18 @@ h1{font-size:24px;letter-spacing:-.01em}
 
 /* ---------- Components ---------- */
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;border:1px solid rgba(226,232,240,.7)}
-.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.card h3 .n{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12px;display:grid;place-items:center}
-label.l,.field>label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .n{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12px;display:grid;place-items:center;flex:none}
+label.l,.field>label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+.lnk-btn{background:none;border:0;color:var(--brand);font-size:11.5px;font-weight:600;cursor:pointer;padding:0}
+.lnk-btn:hover{text-decoration:underline}
 input[type=text],input[type=number],input[type=date],input[type=search],input:not([type]),textarea,select{
   width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
 textarea{resize:vertical;min-height:64px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s;white-space:nowrap}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s;white-space:nowrap;text-decoration:none}
 .btn:hover{background:var(--brand-d)}.btn:active{transform:translateY(1px)}
 .btn.sec{background:var(--brand-soft);color:var(--brand)}.btn.sec:hover{background:#e0e7ff}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.ghost:hover{background:#f8fafc}
@@ -65,10 +72,60 @@ textarea{resize:vertical;min-height:64px}
 .btn svg{width:16px;height:16px}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;vertical-align:middle}
 .pill.lunas{background:#dcfce7;color:#15803d}.pill.belum{background:#fef3c7;color:#b45309}.pill.telat{background:#fee2e2;color:#b91c1c}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.tag.invoice{background:#eef2ff;color:#4338ca}.tag.nota{background:#ecfeff;color:#0e7490}.tag.receipt{background:#f0fdf4;color:#15803d}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+
+/* ---------- Doc Type Switcher ---------- */
+.doc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:12px}
+.doc-tabs button{border:0;background:none;padding:8px 6px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.15s}
+.doc-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+
+/* ---------- 8 Theme Picker ---------- */
+.theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.th-opt{border:1.5px solid var(--line);border-radius:10px;padding:6px;background:#fff;cursor:pointer;text-align:center;transition:.15s;display:flex;flex-direction:column;gap:5px;align-items:center}
+.th-opt:hover{border-color:#94a3b8}
+.th-opt.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(79,70,229,.18)}
+.th-opt span{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.15}
+.th-mini{width:100%;height:38px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;position:relative;overflow:hidden}
+.th-mini i{display:block;position:absolute;background:#cbd5e1;border-radius:2px}
+.tm-modern .b1{top:0;left:0;right:0;height:5px;background:var(--brand)}
+.tm-modern .b2{top:10px;left:5px;width:45%;height:5px;background:#e2e8f0}
+.tm-modern .b3{top:19px;left:5px;right:5px;height:6px;background:var(--brand);opacity:.75}
+.tm-modern .b4{bottom:4px;right:5px;width:36%;height:5px;background:var(--brand)}
+.tm-classic{border:2px double #475569!important}
+.tm-classic .b1{top:5px;left:5px;right:5px;height:2px;background:#334155}
+.tm-classic .b2{top:11px;left:5px;right:5px;height:14px;background:none;border:1px solid #94a3b8}
+.tm-classic .b3{bottom:5px;right:5px;width:40%;height:3px;background:#334155}
+.tm-banner .b1{top:0;left:0;right:0;height:15px;background:var(--brand)}
+.tm-banner .b2{top:5px;left:6px;width:35%;height:4px;background:#fff}
+.tm-banner .b3{top:20px;left:5px;right:5px;height:5px;background:#e2e8f0}
+.tm-banner .b4{bottom:0;left:0;right:0;height:5px;background:var(--brand);opacity:.8}
+.tm-minimal .b1{top:7px;left:6px;width:40%;height:4px;background:#0f172a}
+.tm-minimal .b2{top:16px;left:6px;right:6px;height:1.5px;background:var(--brand)}
+.tm-minimal .b3{top:22px;left:6px;right:6px;height:2px;background:#e2e8f0}
+.tm-minimal .b4{bottom:6px;right:6px;width:30%;height:3px;background:#0f172a}
+.tm-sidebar .b1{top:0;bottom:0;left:0;width:9px;background:var(--brand);border-radius:0}
+.tm-sidebar .b2{top:7px;left:14px;width:45%;height:4px;background:#0f172a}
+.tm-sidebar .b3{top:16px;left:14px;right:5px;height:6px;background:#e2e8f0}
+.tm-sidebar .b4{bottom:6px;right:5px;width:34%;height:5px;background:var(--brand);opacity:.85}
+.tm-letterhead .b1{top:4px;left:25%;right:25%;height:4px;background:#0f172a}
+.tm-letterhead .b2{top:11px;left:5px;right:5px;height:3px;border-top:2px solid var(--brand);border-bottom:1px solid var(--brand);background:none}
+.tm-letterhead .b3{top:19px;left:5px;right:5px;height:9px;background:#f1f5f9;border:1px solid #cbd5e1}
+.tm-letterhead .b4{bottom:4px;right:6px;width:28%;height:3px;background:#64748b}
+.tm-cards{background:#f8fafc!important}
+.tm-cards .b1{top:4px;left:4px;width:44%;height:11px;background:#fff;border:1px solid #cbd5e1}
+.tm-cards .b2{top:4px;right:4px;width:44%;height:11px;background:#fff;border:1px solid #cbd5e1}
+.tm-cards .b3{top:18px;left:4px;right:4px;height:14px;background:#fff;border:1px solid var(--brand)}
+.tm-compact{border:1.5px dashed #64748b!important}
+.tm-compact .b1{top:5px;left:6px;width:48%;height:4px;background:#334155}
+.tm-compact .b2{top:13px;left:4px;right:4px;height:0;border-top:1.5px dashed #94a3b8;background:none}
+.tm-compact .b3{top:18px;left:6px;right:6px;height:5px;background:#e2e8f0}
+.tm-compact .b4{bottom:4px;left:6px;right:6px;height:6px;background:var(--brand);opacity:.2;border:1px dashed var(--brand)}
 
 /* ---------- Beranda ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
@@ -80,24 +137,24 @@ textarea{resize:vertical;min-height:64px}
 
 /* ---------- Daftar ---------- */
 .filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.filters input{flex:1;min-width:180px}.filters select{width:180px}
+.filters input{flex:1;min-width:180px}.filters select{width:165px}
 .inv-row{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .inv-row:last-child{border-bottom:0}
 .ir-main{flex:1;min-width:180px}
-.ir-no{font-weight:700}
+.ir-no{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .ir-sub{color:var(--muted);font-size:12.5px}
 .ir-amt{font-weight:700;min-width:120px;text-align:right}
 .ir-act{display:flex;gap:6px;flex-wrap:wrap}
 
 /* ---------- Editor ---------- */
-.toolbar{position:sticky;top:0;z-index:20;margin:-26px -30px 18px;padding:12px 30px;background:rgba(241,245,249,.9);backdrop-filter:blur(8px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.toolbar{position:sticky;top:0;z-index:20;margin:-26px -30px 18px;padding:12px 30px;background:rgba(241,245,249,.92);backdrop-filter:blur(8px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .toolbar .tt{display:flex;flex-direction:column}
 .toolbar .tt b{font-size:16px}
 .toolbar .tt span{font-size:12.5px;color:var(--muted)}
 .seg{display:none;background:#e2e8f0;border-radius:10px;padding:3px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.editor-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px;align-items:start}
+.editor-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:22px;align-items:start}
 .preview-col{position:sticky;top:78px}
 .it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fcfdff;display:flex;flex-direction:column;gap:8px}
 .it input{padding:8px 9px}
@@ -123,8 +180,10 @@ textarea{resize:vertical;min-height:64px}
 .sz{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
 .sz input{flex:1;padding:0;accent-color:var(--brand)}
 input[type=color]{width:100%;height:42px;padding:3px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.swatches{display:flex;gap:8px;margin-top:8px}
+.swatches{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .swatches button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.checklist{margin:10px 0 0;padding-left:18px;color:#334155;font-size:12.5px}
+.checklist li{margin-bottom:5px}
 
 /* Modal tanda tangan */
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:70}
@@ -138,7 +197,7 @@ input[type=color]{width:100%;height:42px;padding:3px;border-radius:10px;border:1
 .dot{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .dot.on{box-shadow:0 0 0 2px var(--brand)}
 
-/* ---------- Kertas invoice ---------- */
+/* ---------- Kertas Dokumen (Base = Modern) ---------- */
 #paper{--ac:#4f46e5;position:relative;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.10);border:1px solid var(--line);overflow:hidden;font-size:13px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .p-bar{height:9px;background:var(--ac)}
@@ -148,8 +207,9 @@ input[type=color]{width:100%;height:42px;padding:3px;border-radius:10px;border:1
 .p-brand .nm{font-size:17px;font-weight:700}
 .p-brand .ad{color:#64748b;white-space:pre-line}
 .p-title{text-align:right}
-.p-title h2{font-size:30px;letter-spacing:.1em;color:var(--ac);font-weight:800}
-.p-info{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin:24px 0 20px;padding:16px;border-radius:12px;background:#f8fafc}
+.p-title h2{font-size:28px;letter-spacing:.08em;color:var(--ac);font-weight:800;line-height:1.15}
+.p-title .p-subno{font-size:12px;color:#64748b;margin-top:4px;font-weight:600}
+.p-info{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin:22px 0 18px;padding:16px;border-radius:12px;background:#f8fafc}
 .p-info h4{margin:0 0 5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#64748b}
 .p-info .cn{font-weight:700;font-size:14px}
 .p-info .ca{color:#475569;white-space:pre-line}
@@ -163,21 +223,120 @@ table.p-tbl{width:100%;border-collapse:collapse}
 .p-tbl td{padding:10px;border-bottom:1px solid #eef2f7;vertical-align:top}
 .p-tbl tbody tr:nth-child(even) td{background:#fafbfd}
 .p-tbl .r{text-align:right;white-space:nowrap}
-.p-tot{width:290px;max-width:100%;margin:16px 0 0 auto}
+.p-tot{width:300px;max-width:100%;margin:16px 0 0 auto}
 .p-tot div{display:flex;justify-content:space-between;gap:12px;padding:5px 2px;color:#475569}
 .p-tot .gr{margin-top:6px;padding:11px 14px;border-radius:10px;background:var(--ac);color:#fff;font-weight:800;font-size:15px}
+.p-tot .subrow{padding:5px 2px;font-weight:600;color:#0f172a}
+.p-tot .rem{padding:7px 12px;border-radius:8px;background:#fef3c7;color:#92400e;font-weight:700;margin-top:6px}
+.p-tot .rem.ok{background:#dcfce7;color:#166534}
+.p-receipt-box{border:1.5px solid var(--ac);border-radius:12px;padding:16px 18px;margin:14px 0 18px;background:#fcfdff}
+.p-rc-row{display:grid;grid-template-columns:150px 12px 1fr;gap:4px;padding:6px 0;border-bottom:1px dashed #e2e8f0;align-items:baseline}
+.p-rc-row:last-child{border-bottom:0}
+.p-rc-row b{color:#475569;font-weight:600}
+.p-terbilang{background:#f8fafc;border-left:4px solid var(--ac);padding:8px 12px;border-radius:0 8px 8px 0;font-style:italic;font-weight:700;color:#0f172a}
+.p-amount-badge{display:inline-block;margin-top:8px;padding:8px 18px;border-radius:10px;background:var(--ac);color:#fff;font-size:18px;font-weight:800;letter-spacing:.02em}
 .p-foot{display:flex;justify-content:space-between;gap:24px;margin-top:26px;align-items:flex-end;break-inside:avoid}
 .p-notes{flex:1;color:#475569;white-space:pre-line;min-width:0}
 .p-notes b{display:block;color:#0f172a;margin-bottom:2px}
-.p-sign{width:220px;text-align:center;flex:none}
+.p-signs{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end}
+.p-signs.dual{width:100%;justify-content:space-between;margin-top:18px}
+.p-sign{width:205px;text-align:center;flex:none}
+.p-sign .dt{font-size:12px;color:#475569;margin-bottom:2px}
 .p-sign .area{position:relative;margin:2px 0}
 .p-sign img{position:absolute;top:50%;object-fit:contain}
 .p-sign img.st{left:0;opacity:.88;transform:translateY(-50%) rotate(-8deg)}
 .p-sign img.sg{right:0;transform:translateY(-50%)}
-.p-sign .ln{border-top:1px solid #0f172a;padding-top:4px;font-weight:700;min-height:26px}
-.p-sign .ttl{color:#64748b}
-.p-thanks{margin-top:24px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;color:#94a3b8;font-size:11.5px}
-.wm{position:absolute;right:38px;top:140px;transform:rotate(-14deg);border:4px solid #16a34a;color:#16a34a;opacity:.22;font-size:44px;font-weight:800;padding:0 18px;border-radius:10px;letter-spacing:.1em;pointer-events:none}
+.p-sign .ln{border-top:1px solid #0f172a;padding-top:4px;font-weight:700;min-height:24px}
+.p-sign .ttl{color:#64748b;font-size:12px}
+.p-thanks{margin-top:22px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center;color:#94a3b8;font-size:11.5px}
+.wm{position:absolute;right:38px;top:140px;transform:rotate(-14deg);border:4px solid #16a34a;color:#16a34a;opacity:.22;font-size:44px;font-weight:800;padding:0 18px;border-radius:10px;letter-spacing:.1em;pointer-events:none;z-index:2}
+
+/* ---------- 8 Variasi Bentuk Tema ---------- */
+/* 2. Klasik Formal */
+#paper.t-classic{font-family:Georgia,"Times New Roman",serif;border-radius:4px;border:1px solid #94a3b8}
+#paper.t-classic .p-bar{display:none}
+#paper.t-classic .p-in{margin:10px;border:3px double #334155;padding:24px 28px}
+#paper.t-classic .p-head{border-bottom:2px solid #0f172a;padding-bottom:14px}
+#paper.t-classic .p-title h2{font-size:26px;letter-spacing:.12em}
+#paper.t-classic .p-info{background:#fff;border:1px solid #cbd5e1;border-radius:0;padding:14px}
+#paper.t-classic .p-tbl th{background:#f1f5f9;color:#0f172a;border:1px solid #334155;border-radius:0!important;font-family:system-ui,sans-serif}
+#paper.t-classic .p-tbl td{border:1px solid #cbd5e1;background:#fff!important}
+#paper.t-classic .p-tot .gr{background:#fff;color:#0f172a;border-top:2px solid #0f172a;border-bottom:4px double #0f172a;border-radius:0;padding:9px 4px}
+#paper.t-classic .p-receipt-box{border:2px double #334155;border-radius:0;background:#fff}
+
+/* 3. Blok Header (Banner) */
+#paper.t-banner .p-bar{display:none}
+#paper.t-banner .p-in{padding:0 0 24px}
+#paper.t-banner .p-head{background:var(--ac);color:#fff;padding:28px 34px 24px}
+#paper.t-banner .p-brand .ad,#paper.t-banner .p-title .p-subno{color:rgba(255,255,255,.85)}
+#paper.t-banner .p-brand img{background:#fff;padding:5px 8px;border-radius:8px}
+#paper.t-banner .p-title h2{color:#fff}
+#paper.t-banner .p-info,#paper.t-banner .p-tbl-wrap,#paper.t-banner .p-tot,#paper.t-banner .p-foot,#paper.t-banner .p-receipt-box,#paper.t-banner .p-thanks,#paper.t-banner .p-signs.dual,#paper.t-banner .p-notes-wrap{margin-left:34px;margin-right:34px}
+#paper.t-banner .p-signs.dual{width:auto}
+#paper.t-banner .p-tot{margin-left:auto}
+#paper.t-banner .p-tbl th{background:#0f172a;border-radius:0!important}
+#paper.t-banner .p-thanks{border-top:0;background:var(--ac);color:#fff;margin:24px 0 -24px;padding:11px 34px}
+
+/* 4. Minimalis Editorial */
+#paper.t-minimal{border-radius:6px}
+#paper.t-minimal .p-bar{display:none}
+#paper.t-minimal .p-in{padding:34px 36px 28px}
+#paper.t-minimal .p-head{padding-bottom:18px;border-bottom:1px solid #e2e8f0}
+#paper.t-minimal .p-title h2{font-weight:300;letter-spacing:.2em;font-size:26px}
+#paper.t-minimal .p-info{background:none;padding:12px 0;border-bottom:1px solid #e2e8f0;border-radius:0;margin:14px 0 18px}
+#paper.t-minimal .p-tbl th{background:none;color:var(--ac);border-bottom:2px solid var(--ac);border-radius:0!important;padding-left:2px;padding-right:2px}
+#paper.t-minimal .p-tbl td{background:none!important;padding-left:2px;padding-right:2px;border-bottom:1px solid #f1f5f9}
+#paper.t-minimal .p-tot .gr{background:none;color:#0f172a;border-top:2px solid var(--ac);border-radius:0;padding:10px 2px;font-size:17px}
+#paper.t-minimal .p-receipt-box{border:0;border-top:2px solid var(--ac);border-bottom:1px solid #cbd5e1;border-radius:0;background:none;padding:14px 2px}
+
+/* 5. Pita Samping (Sidebar) */
+#paper.t-sidebar{border-left:20px solid var(--ac);border-radius:10px}
+#paper.t-sidebar .p-bar{display:none}
+#paper.t-sidebar .p-in{padding:28px 30px 24px 28px}
+#paper.t-sidebar .p-info{background:#f8fafc;border-left:4px solid var(--ac);border-radius:0 10px 10px 0}
+#paper.t-sidebar .p-tbl th{background:#1e293b}
+#paper.t-sidebar .p-tbl th:first-child{border-radius:6px 0 0 6px}
+#paper.t-sidebar .p-tbl th:last-child{border-radius:0 6px 6px 0}
+#paper.t-sidebar .p-tot .gr{background:#1e293b;border-left:6px solid var(--ac);border-radius:0 8px 8px 0}
+
+/* 6. Kop Surat Resmi (Letterhead) */
+#paper.t-letterhead .p-bar{display:none}
+#paper.t-letterhead .p-in{padding:26px 34px}
+#paper.t-letterhead .p-head{flex-direction:column;align-items:center;text-align:center;gap:6px;padding-bottom:14px;border-bottom:4px double var(--ac)}
+#paper.t-letterhead .p-brand{display:flex;flex-direction:column;align-items:center}
+#paper.t-letterhead .p-brand .nm{font-size:20px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}
+#paper.t-letterhead .p-title{text-align:center;margin-top:6px;padding-top:8px;border-top:1px solid #e2e8f0;width:100%}
+#paper.t-letterhead .p-title h2{font-size:20px;letter-spacing:.18em;color:#0f172a;text-decoration:underline;text-underline-offset:5px}
+#paper.t-letterhead .p-info{background:#fff;border:1px solid #cbd5e1;border-radius:6px;margin:16px 0}
+#paper.t-letterhead .p-tbl th{border-radius:0!important;border:1px solid var(--ac)}
+#paper.t-letterhead .p-tbl td{border:1px solid #cbd5e1}
+#paper.t-letterhead .p-tot .gr{border-radius:4px}
+
+/* 7. Kartu Modular (Cards) */
+#paper.t-cards{background:#f8fafc}
+#paper.t-cards .p-bar{height:6px}
+#paper.t-cards .p-in{padding:24px 26px}
+#paper.t-cards .p-head{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;margin-bottom:14px}
+#paper.t-cards .p-info{background:none;padding:0;gap:14px;margin:0 0 14px}
+#paper.t-cards .p-info>div{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px}
+#paper.t-cards .p-tbl-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+#paper.t-cards .p-tbl th{border-radius:0!important}
+#paper.t-cards .p-tot{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-top:14px;width:320px}
+#paper.t-cards .p-foot,#paper.t-cards .p-signs.dual{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-top:14px}
+#paper.t-cards .p-receipt-box{background:#fff;border:1.5px solid var(--ac);margin:0 0 14px}
+
+/* 8. Struk / Nota Ringkas (Compact) */
+#paper.t-compact{border:2px dashed #94a3b8;border-radius:8px;font-size:12.5px}
+#paper.t-compact .p-bar{display:none}
+#paper.t-compact .p-in{padding:22px 24px}
+#paper.t-compact .p-head{border-bottom:1.5px dashed #94a3b8;padding-bottom:12px}
+#paper.t-compact .p-title h2{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.06em;border:2px solid var(--ac);padding:3px 10px;border-radius:6px;display:inline-block}
+#paper.t-compact .p-info{background:none;padding:10px 0;margin:10px 0 12px;border-bottom:1.5px dashed #94a3b8;border-radius:0}
+#paper.t-compact .p-tbl th{background:#f1f5f9;color:#0f172a;border-top:1.5px dashed #64748b;border-bottom:1.5px dashed #64748b;border-radius:0!important;padding:7px 8px}
+#paper.t-compact .p-tbl td{padding:7px 8px;border-bottom:1px dashed #cbd5e1;background:#fff!important}
+#paper.t-compact .p-tbl .r,#paper.t-compact .p-tot{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#paper.t-compact .p-tot .gr{background:#f8fafc;color:var(--ac);border:2px dashed var(--ac);border-radius:8px}
+#paper.t-compact .p-receipt-box{border:1.5px dashed var(--ac);border-radius:6px;background:#fff}
 
 /* ---------- Responsif ---------- */
 @media(max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -195,12 +354,24 @@ table.p-tbl{width:100%;border-collapse:collapse}
   #view-editor.m-form .preview-col{display:none}
   #view-editor.m-prev .form-col{display:none}
   .p-in{padding:22px 18px}
+  #paper.t-banner .p-head{padding:20px 18px}
+  #paper.t-banner .p-info,#paper.t-banner .p-tbl-wrap,#paper.t-banner .p-tot,#paper.t-banner .p-foot,#paper.t-banner .p-receipt-box,#paper.t-banner .p-thanks,#paper.t-banner .p-signs.dual,#paper.t-banner .p-notes-wrap{margin-left:18px;margin-right:18px}
+  #paper.t-banner .p-tot{margin-left:auto}
   .p-info{grid-template-columns:1fr}
   .p-head{flex-direction:column}.p-title{text-align:left}
+  #paper.t-letterhead .p-title{text-align:center}
   .p-foot{flex-direction:column;align-items:stretch}.p-sign{margin:0 auto}
+  .p-signs.dual{justify-content:center}
   .ir-amt{text-align:left}
 }
-@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat .v{font-size:16px}.g2{grid-template-columns:1fr}.g2.keep{grid-template-columns:1fr 1fr}.it-grid{grid-template-columns:1fr}.p-tbl th,.p-tbl td{padding:8px 6px;font-size:12px}}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr 1fr}.stat .v{font-size:16px}
+  .g2{grid-template-columns:1fr}.g2.keep{grid-template-columns:1fr 1fr}
+  .it-grid{grid-template-columns:1fr}
+  .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .p-tbl th,.p-tbl td{padding:8px 6px;font-size:12px}
+  .p-rc-row{grid-template-columns:110px 10px 1fr;font-size:12px}
+}
 
 /* ---------- Cetak ---------- */
 @page{size:A4;margin:10mm}
@@ -212,8 +383,11 @@ table.p-tbl{width:100%;border-collapse:collapse}
   .editor-grid{display:block!important}
   .preview-col{display:block!important;position:static!important}
   #paper{border:0;box-shadow:none;border-radius:0}
+  #paper.t-classic{border:0}
+  #paper.t-sidebar{border-left:20px solid var(--ac)!important}
+  #paper.t-compact{border:2px dashed #94a3b8!important}
   .p-tbl-wrap{overflow:visible!important}
-  .p-tbl th,.p-tbl td{padding:10px!important;font-size:13px!important}
+  .p-tbl th,.p-tbl td{padding:9px 10px!important;font-size:12.5px!important}
 }
 </style>
 </head>
@@ -222,7 +396,7 @@ table.p-tbl{width:100%;border-collapse:collapse}
   <aside class="side">
     <div class="brand"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="url(#lgG)"/><path d="M300 190h300l170 170v430a50 50 0 0 1-50 50H300a50 50 0 0 1-50-50V240a50 50 0 0 1 50-50z" fill="#fff"/><path d="M600 190v120a50 50 0 0 0 50 50h120z" fill="#c7d2fe"/><rect x="320" y="430" width="300" height="38" rx="19" fill="#c7d2fe"/><rect x="320" y="510" width="220" height="38" rx="19" fill="#c7d2fe"/><rect x="320" y="590" width="260" height="38" rx="19" fill="#c7d2fe"/><circle cx="700" cy="735" r="130" fill="#22c55e" stroke="#fff" stroke-width="26"/><path d="M636 737l50 50 90-100" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Invoice Maker<small>by Agasta Studio</small></div></div>
     <nav class="nav" id="navSide"></nav>
-    <div class="foot">Data tersimpan di perangkat ini.<br>Rutin ekspor cadangan.</div>
+    <div class="foot">Invoice, Nota &amp; Tanda Terima.<br>Data tersimpan di perangkat ini.</div>
   </aside>
 
   <main class="content">
@@ -230,17 +404,21 @@ table.p-tbl{width:100%;border-collapse:collapse}
     <!-- BERANDA -->
     <section id="view-home" class="view">
       <div class="hero">
-        <div><h1>Ringkasan</h1><p class="sub" id="homeSub">Pantau tagihan Anda dalam sekilas.</p></div>
-        <button class="btn" id="homeNew">+ Buat Invoice</button>
+        <div><h1>Ringkasan</h1><p class="sub" id="homeSub">Kelola Invoice, Nota, dan Tanda Terima dalam satu aplikasi.</p></div>
+        <div class="btns">
+          <button class="btn" id="homeNewInv">+ Invoice</button>
+          <button class="btn sec" id="homeNewNota">+ Nota</button>
+          <button class="btn sec" id="homeNewRec">+ Tanda Terima</button>
+        </div>
       </div>
       <div class="stats" id="stats"></div>
-      <div class="card"><h3>Invoice terbaru</h3><div id="recent"></div></div>
+      <div class="card"><h3>Dokumen terbaru</h3><div id="recent"></div></div>
     </section>
 
     <!-- EDITOR -->
     <section id="view-editor" class="view m-form">
       <div class="toolbar">
-        <div class="tt"><b id="tbTitle">Invoice baru</b><span id="tbTotal"></span></div>
+        <div class="tt"><b id="tbTitle">Dokumen baru</b><span id="tbTotal"></span></div>
         <div class="btns">
           <button class="btn ghost" id="newInv">Baru</button>
           <button class="btn sec" id="save">Simpan</button>
@@ -251,87 +429,160 @@ table.p-tbl{width:100%;border-collapse:collapse}
       <div class="editor-grid">
         <div class="form-col">
           <div class="card">
-            <h3><span class="n">1</span>Informasi invoice</h3>
+            <h3><span class="n">1</span>Jenis dokumen, informasi &amp; tema</h3>
+            <div class="doc-tabs" id="docTabs">
+              <button type="button" data-dt="invoice" class="on">Invoice</button>
+              <button type="button" data-dt="nota">Nota</button>
+              <button type="button" data-dt="receipt">Tanda Terima</button>
+            </div>
             <div class="g2">
-              <div class="field"><label>Nomor</label><input id="number"></div>
-              <div class="field"><label>Status</label><select id="status"><option value="belum">Belum dibayar</option><option value="lunas">Lunas</option></select></div>
+              <div class="field"><label>Nomor dokumen</label><input id="number"></div>
+              <div class="field" id="fStatusWrap"><label>Status</label><select id="status"><option value="belum">Belum dibayar</option><option value="lunas">Lunas</option></select></div>
               <div class="field"><label>Tanggal</label><input type="date" id="date"></div>
-              <div class="field"><label>Jatuh tempo</label><input type="date" id="due"></div>
+              <div class="field" id="fDueWrap"><label>Jatuh tempo</label><input type="date" id="due"></div>
+              <div class="field hidden" id="fPayWrap"><label>Metode pembayaran</label><select id="payMethod"><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option><option>Kartu Debit / Kredit</option><option>Cek / Giro</option><option>Lainnya</option></select></div>
+              <div class="field hidden" id="fRecModeWrap"><label>Jenis tanda terima</label><select id="receiptMode"><option value="uang">Tanda Terima Uang (Kwitansi)</option><option value="barang">Tanda Terima Barang / Alat</option></select></div>
+              <div class="field"><label>Kota / lokasi</label><input id="city" placeholder="mis. Surakarta"></div>
               <div class="field"><label>Mata uang</label><select id="currency"><option>IDR</option><option>USD</option><option>EUR</option><option>SGD</option><option>MYR</option></select></div>
-              <div class="field"><label>Warna tema</label><input type="color" id="accent" value="#4f46e5"></div>
+              <div class="field"><label>Warna aksen</label><input type="color" id="accent" value="#4f46e5"></div>
             </div>
             <div class="swatches" id="swatches"></div>
+            <div class="field" style="margin-top:12px">
+              <label>Pilih 8 tema bentuk dokumen</label>
+              <div class="theme-grid" id="themeGrid"></div>
+            </div>
           </div>
 
           <div class="card">
-            <h3><span class="n">2</span>Ditagihkan kepada</h3>
-            <div class="field"><label>Nama klien / perusahaan</label><input id="clientName"></div>
+            <h3><span class="n">2</span><span id="sec2Title">Ditagihkan kepada</span></h3>
+            <div class="field"><label id="lblClientName">Nama klien / perusahaan</label><input id="clientName"></div>
             <div class="field"><label>Alamat</label><textarea id="clientAddress"></textarea></div>
             <div class="field"><label>Email / telepon</label><input id="clientContact"></div>
+            <div class="field hidden" id="fRecPurposeWrap"><label id="lblPurpose">Untuk pembayaran / keperluan</label><textarea id="receiptPurpose" placeholder="mis. Pembayaran sewa 10 unit HT untuk acara selama 3 hari"></textarea></div>
+            <div class="field hidden" id="fRecAmtWrap"><label>Nominal langsung (opsional, kosongkan jika ikut total item)</label><input type="number" id="receiptAmount" min="0" step="any" placeholder="0" inputmode="decimal"></div>
           </div>
 
           <div class="card">
-            <h3><span class="n">3</span>Item<label class="sw" style="margin-left:auto;font-weight:500"><input type="checkbox" id="showDuration"><span>Kolom durasi</span></label></h3>
+            <h3><span class="n">3</span><span id="sec3Title">Item</span>
+              <label class="sw" style="margin-left:auto;font-weight:500"><input type="checkbox" id="showDuration"><span>Kolom durasi</span></label>
+              <label class="sw hidden" id="showPriceWrap" style="font-weight:500"><input type="checkbox" id="showPrice"><span>Tampilkan harga</span></label>
+            </h3>
             <div id="items"></div>
-            <datalist id="qtyUnits"><option value="unit"><option value="pcs"><option value="set"><option value="paket"><option value="pax"><option value="orang"></datalist>
+            <datalist id="qtyUnits"><option value="unit"><option value="pcs"><option value="set"><option value="paket"><option value="pax"><option value="orang"><option value="dus"><option value="lembar"></datalist>
             <datalist id="durUnits"><option value="hari"><option value="jam"><option value="minggu"><option value="bulan"><option value="tahun"><option value="sesi"><option value="event"></datalist>
             <button class="btn sec" id="addItem" type="button">+ Tambah item</button>
-            <div class="g2 keep" style="margin-top:6px">
+            <div class="g2 keep" id="taxDiscRow" style="margin-top:6px">
               <div class="field"><label>Pajak / PPN (%)</label><input type="number" id="tax" min="0" step="0.01" value="0" inputmode="decimal"></div>
               <div class="field"><label>Diskon (nominal)</label><input type="number" id="discount" min="0" step="any" value="0" inputmode="decimal"></div>
             </div>
-            <div class="field"><label>Catatan / info pembayaran</label><textarea id="notes"></textarea></div>
+            <div class="field hidden" id="fPaidWrap"><label>Uang muka / sudah dibayar (opsional)</label><input type="number" id="paidAmount" min="0" step="any" value="0" inputmode="decimal"></div>
+            <div class="field">
+              <label><span>Catatan / info pembayaran</span><button type="button" class="lnk-btn" id="applyDefNotes">Pakai catatan default</button></label>
+              <textarea id="notes" placeholder="Nomor rekening, syarat pembayaran, atau keterangan tambahan"></textarea>
+            </div>
           </div>
 
           <div class="card">
             <h3><span class="n">4</span>Logo, stempel &amp; tanda tangan</h3>
             <div id="assets"></div>
             <div class="g2" style="margin-top:6px">
-              <div class="field"><label>Nama penandatangan</label><input id="signer"></div>
+              <div class="field"><label id="lblSigner">Nama penandatangan</label><input id="signer"></div>
               <div class="field"><label>Jabatan</label><input id="signerTitle"></div>
             </div>
-            <p class="sub" style="font-size:12px;margin-top:10px">Gambar disimpan di perangkat dan dipakai di semua invoice. Untuk hasil terbaik gunakan PNG transparan, atau tekan <b>Transparankan latar</b> pada foto/scan yang berlatar putih.</p>
+            <div class="g2 hidden" id="fCounterWrap" style="margin-top:4px">
+              <div class="field"><label id="lblCounter">Nama penerima / pihak kedua</label><input id="counterName" placeholder="Kosongkan untuk garis tanda tangan saja"></div>
+              <div class="field"><label>Label pihak kedua</label><input id="counterLabel" placeholder="mis. Penerima / Yang Menyerahkan"></div>
+            </div>
+            <p class="sub" style="font-size:12px;margin-top:10px">Gambar disimpan di perangkat dan dipakai di semua dokumen. Untuk hasil terbaik gunakan PNG transparan, atau tekan <b>Transparankan latar</b> pada foto/scan berlatar putih.</p>
           </div>
         </div>
 
-        <div class="preview-col"><div id="paper"></div></div>
+        <div class="preview-col"><div id="paper" class="t-modern"></div></div>
       </div>
     </section>
 
     <!-- DAFTAR -->
     <section id="view-list" class="view">
-      <div class="hero"><div><h1>Daftar invoice</h1><p class="sub">Cari, buka, cetak, atau tandai lunas.</p></div>
-        <button class="btn" id="listNew">+ Buat Invoice</button></div>
+      <div class="hero">
+        <div><h1>Daftar dokumen</h1><p class="sub">Cari, buka, cetak, duplikat, atau tandai lunas.</p></div>
+        <div class="btns">
+          <button class="btn" id="listNewInv">+ Invoice</button>
+          <button class="btn sec" id="listNewNota">+ Nota</button>
+          <button class="btn sec" id="listNewRec">+ Tanda Terima</button>
+        </div>
+      </div>
       <div class="card">
         <div class="filters">
           <input type="search" id="q" placeholder="Cari nomor atau nama klien">
+          <select id="fType"><option value="all">Semua jenis</option><option value="invoice">Invoice</option><option value="nota">Nota</option><option value="receipt">Tanda Terima</option></select>
           <select id="fStatus"><option value="all">Semua status</option><option value="belum">Belum dibayar</option><option value="telat">Terlambat</option><option value="lunas">Lunas</option></select>
         </div>
         <div id="listBox"></div>
       </div>
       <div class="card">
         <h3>Cadangan data</h3>
-        <p class="sub" style="margin-bottom:10px">Simpan semua invoice dan profil ke file, lalu pulihkan di perangkat lain.</p>
+        <p class="sub" style="margin-bottom:10px">Simpan semua dokumen dan profil ke file JSON, lalu pulihkan di perangkat lain.</p>
         <div class="btns"><button class="btn sec" id="exportBtn">Ekspor cadangan</button><button class="btn sec" id="importBtn">Impor cadangan</button><input type="file" id="importFile" accept="application/json,.json" hidden></div>
       </div>
     </section>
 
-    <!-- PROFIL -->
+    <!-- PROFIL & PENGATURAN ANDROID -->
     <section id="view-settings" class="view">
-      <div class="hero"><div><h1>Profil bisnis</h1><p class="sub">Tampil di bagian atas setiap invoice.</p></div></div>
-      <div class="card" style="max-width:620px">
-        <div class="field"><label>Nama bisnis</label><input id="sName"></div>
+      <div class="hero"><div><h1>Profil bisnis &amp; Pengaturan</h1><p class="sub">Profil tampil di setiap dokumen. Perubahan otomatis tersimpan.</p></div></div>
+      <div class="card" style="max-width:680px">
+        <h3><span class="n">1</span>Profil Bisnis &amp; Catatan Default</h3>
+        <div class="field"><label>Nama bisnis</label><input id="sName" placeholder="mis. Agasta Show Management"></div>
         <div class="field"><label>Alamat</label><textarea id="sAddress"></textarea></div>
         <div class="g2">
           <div class="field"><label>Telepon</label><input id="sPhone"></div>
           <div class="field"><label>Email</label><input id="sEmail"></div>
-          <div class="field"><label>Awalan nomor invoice</label><input id="sPrefix"></div>
+          <div class="field"><label>Kota default (tanda tangan)</label><input id="sCity" placeholder="mis. Surakarta"></div>
           <div class="field"><label>Pajak default (%)</label><input type="number" id="sTax" min="0" step="0.01" inputmode="decimal"></div>
         </div>
-        <div class="field"><label>Catatan default (mis. nomor rekening)</label><textarea id="sNotes"></textarea></div>
-        <div class="btns" style="margin-top:14px"><button class="btn" id="saveSettings">Simpan profil</button></div>
-        <p class="sub" style="font-size:12px;margin-top:12px">Logo, stempel, dan tanda tangan diatur langsung di halaman <b>Buat Invoice</b> (bagian 4).</p>
-        <p class="sub" style="font-size:12px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px">Invoice Maker by Agasta Studio &middot; versi 1.0.0</p>
+        <div class="g3">
+          <div class="field"><label>Awalan Invoice</label><input id="sPrefix" placeholder="INV"></div>
+          <div class="field"><label>Awalan Nota</label><input id="sPrefixNota" placeholder="NTA"></div>
+          <div class="field"><label>Awalan Tanda Terima</label><input id="sPrefixReceipt" placeholder="TTR"></div>
+        </div>
+        <div class="field"><label>Catatan default (mis. nomor rekening bank)</label><textarea id="sNotes" placeholder="BCA 1234567890 a.n. Nama Anda"></textarea></div>
+        <div class="btns" style="margin-top:14px"><button class="btn" id="saveSettings" type="button">Simpan profil</button></div>
+        <p class="sub" style="font-size:12px;margin-top:10px">Logo, stempel, dan tanda tangan diatur langsung di halaman <b>Buat Dokumen</b> (bagian 4).</p>
+      </div>
+
+      <div class="card" style="max-width:680px">
+        <h3><span class="n">2</span>Pengaturan Android, Google Play Store &amp; AdMob</h3>
+        <p class="sub" style="font-size:12.5px;margin-bottom:10px">Masukkan ID AdMob Anda lalu klik <b>Unduh android-config.json</b> untuk diunggah ke repositori GitHub sebelum build <b>.aab</b> Play Store.</p>
+        <div class="g2">
+          <div class="field"><label>Package Name (Application ID)</label><input id="adAppPkg" placeholder="com.agastastudio.invoicemaker"></div>
+          <div class="field"><label>Nama Aplikasi Android</label><input id="adAppName" placeholder="Invoice Maker"></div>
+          <div class="field"><label>Version Name</label><input id="adVerName" placeholder="1.1.0"></div>
+          <div class="field"><label>Version Code (naikkan tiap update)</label><input type="number" id="adVerCode" min="1" step="1" placeholder="2"></div>
+        </div>
+        <div class="field"><label>AdMob App ID (wajib untuk AndroidManifest)</label><input id="adMobAppId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx~xxxxxxxxxx"></div>
+        <div class="g2">
+          <div class="field"><label>AdMob Banner Unit ID</label><input id="adBannerId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx"></div>
+          <div class="field"><label>AdMob Interstitial Unit ID</label><input id="adInterId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Tampil Interstitial tiap berapa kali cetak/simpan</label><input type="number" id="adInterEvery" min="1" step="1" placeholder="3"></div>
+          <div class="field"><label>URL Kebijakan Privasi (Play Store)</label><input id="adPrivacyUrl" placeholder="https://domainanda/privacy-policy.html"></div>
+        </div>
+        <div class="btns" style="margin-top:10px;gap:16px">
+          <label class="sw"><input type="checkbox" id="adEnabled"><span>Aktifkan iklan AdMob di Android</span></label>
+          <label class="sw"><input type="checkbox" id="adTesting"><span>Mode Tes (Test Ads — matikan sebelum rilis Play Store)</span></label>
+        </div>
+        <div class="btns" style="margin-top:14px">
+          <button class="btn" id="saveAdmob" type="button">Simpan pengaturan AdMob</button>
+          <button class="btn sec" id="dlAndroidCfg" type="button">Unduh android-config.json</button>
+          <a class="btn ghost" href="privacy-policy.html" target="_blank" rel="noopener">Lihat Kebijakan Privasi</a>
+        </div>
+        <ul class="checklist">
+          <li><b>Target SDK 35 (Android 15):</b> sudah diatur otomatis oleh <code>scripts/patch-android.js</code>.</li>
+          <li><b>Format Play Store (.aab):</b> otomatis dibuat di GitHub Actions setelah Secrets Keystore diisi.</li>
+          <li><b>Test Mode:</b> gunakan ID tes saat uji coba, matikan <i>Mode Tes</i> dan isi ID produksi Anda sebelum upload ke Play Console.</li>
+          <li><b>app-ads.txt:</b> edit file <code>www/app-ads.txt</code> dengan Publisher ID AdMob Anda agar verifikasi Play Store lolos.</li>
+        </ul>
+        <p class="sub" style="font-size:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px">Invoice, Nota &amp; Tanda Terima Maker by Agasta Studio &middot; versi 1.1.0</p>
       </div>
     </section>
 
@@ -365,20 +616,89 @@ table.p-tbl{width:100%;border-collapse:collapse}
 var $=function(id){return document.getElementById(id)};
 var DEF_ACCENT='#4f46e5';
 var ASSETS=[
-  {key:'logo',label:'Logo',showProp:'showLogo',sizeProp:'logoSize',min:30,max:140,def:60,maxDim:600,draw:false},
-  {key:'stamp',label:'Stempel',showProp:'showStamp',sizeProp:'stampSize',min:60,max:200,def:100,maxDim:700,draw:false},
-  {key:'sign',label:'Tanda tangan',showProp:'showSign',sizeProp:'signSize',min:30,max:140,def:70,maxDim:700,draw:true}
+  {key:'logo',label:'Logo',showProp:'showLogo',sizeProp:'logoSize',min:30,max:140,def:60,maxDim:550,draw:false},
+  {key:'stamp',label:'Stempel',showProp:'showStamp',sizeProp:'stampSize',min:60,max:200,def:100,maxDim:600,draw:false},
+  {key:'sign',label:'Tanda tangan',showProp:'showSign',sizeProp:'signSize',min:30,max:140,def:70,maxDim:600,draw:true}
 ];
+var THEMES=[
+  {id:'modern',name:'Modern',cls:'tm-modern',bars:4},
+  {id:'classic',name:'Klasik Formal',cls:'tm-classic',bars:3},
+  {id:'banner',name:'Blok Header',cls:'tm-banner',bars:4},
+  {id:'minimal',name:'Minimalis',cls:'tm-minimal',bars:4},
+  {id:'sidebar',name:'Pita Samping',cls:'tm-sidebar',bars:4},
+  {id:'letterhead',name:'Kop Surat',cls:'tm-letterhead',bars:4},
+  {id:'cards',name:'Kartu Modular',cls:'tm-cards',bars:3},
+  {id:'compact',name:'Nota / Struk',cls:'tm-compact',bars:4}
+];
+var DOC_META={
+  invoice:{title:'INVOICE',label:'Invoice',badge:'INVOICE',prefixKey:'prefix',defPrefix:'INV',clientSec:'Ditagihkan kepada',clientLbl:'Nama klien / perusahaan',defStatus:'belum'},
+  nota:{title:'NOTA',label:'Nota',badge:'NOTA',prefixKey:'prefixNota',defPrefix:'NTA',clientSec:'Kepada Yth.',clientLbl:'Nama pembeli / penyewa',defStatus:'lunas'},
+  receipt:{title:'TANDA TERIMA',label:'Tanda Terima',badge:'TANDA TERIMA',prefixKey:'prefixReceipt',defPrefix:'TTR',clientSec:'Telah terima dari',clientLbl:'Nama penyerah / pembayar',defStatus:'lunas'}
+};
 
-/* ---------- Penyimpanan ---------- */
+/* ---------- Penyimpanan Aman (Fix Bug Catatan Default) ---------- */
 var store={
   get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Gagal menyimpan: penyimpanan penuh atau diblokir.');return false}}
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 };
-var settings=Object.assign({name:'',address:'',phone:'',email:'',logo:'',stamp:'',sign:'',signer:'',signerTitle:'',prefix:'INV',tax:0,notes:''},store.get('im_settings',{}));
+var DEF_ANDROID=Object.assign({
+  appId:'com.agastastudio.invoicemaker',
+  appName:'Invoice Maker',
+  versionName:'1.1.0',
+  versionCode:2,
+  targetSdkVersion:35,
+  minSdkVersion:23,
+  privacyPolicyUrl:'https://evicantik11191-droid.github.io/invoicemaker/privacy-policy.html',
+  admob:{
+    enabled:true,
+    testingMode:true,
+    appId:'ca-app-pub-3940256099942544~3347511713',
+    bannerId:'ca-app-pub-3940256099942544/6300978111',
+    interstitialId:'ca-app-pub-3940256099942544/1033173712',
+    interstitialEveryNPrints:3
+  }
+},window.APP_ANDROID_CONFIG||{});
+
+function loadSettings(){
+  var base={name:'',address:'',phone:'',email:'',city:'',logo:'',stamp:'',sign:'',signer:'',signerTitle:'',
+    prefix:'INV',prefixNota:'NTA',prefixReceipt:'TTR',tax:0,notes:'',
+    androidCfg:JSON.parse(JSON.stringify(DEF_ANDROID))};
+  var s1=store.get('im_settings',{});
+  var sText=store.get('im_settings_text',{});
+  var sAssets=store.get('im_assets',{});
+  var merged=Object.assign({},base,s1,sText);
+  if(!merged.logo&&sAssets.logo)merged.logo=sAssets.logo;
+  if(!merged.stamp&&sAssets.stamp)merged.stamp=sAssets.stamp;
+  if(!merged.sign&&sAssets.sign)merged.sign=sAssets.sign;
+  merged.androidCfg=Object.assign({},DEF_ANDROID,merged.androidCfg||{});
+  merged.androidCfg.admob=Object.assign({},DEF_ANDROID.admob,(merged.androidCfg&&merged.androidCfg.admob)||{});
+  return merged;
+}
+var settings=loadSettings();
+var lastSavedDefaultNotes=settings.notes||'';
 var invoices=store.get('im_invoices',[]);
 var cur=null;
-function saveSettings(){return store.set('im_settings',settings)}
+
+function saveSettings(silent){
+  var textOnly={
+    name:settings.name||'',address:settings.address||'',phone:settings.phone||'',email:settings.email||'',
+    city:settings.city||'',signer:settings.signer||'',signerTitle:settings.signerTitle||'',
+    prefix:settings.prefix||'INV',prefixNota:settings.prefixNota||'NTA',prefixReceipt:settings.prefixReceipt||'TTR',
+    tax:+settings.tax||0,notes:settings.notes||'',androidCfg:settings.androidCfg||DEF_ANDROID
+  };
+  var assetsOnly={logo:settings.logo||'',stamp:settings.stamp||'',sign:settings.sign||''};
+  var okText=store.set('im_settings_text',textOnly);
+  var okAssets=store.set('im_assets',assetsOnly);
+  var okLegacy=store.set('im_settings',Object.assign({},textOnly,okAssets?assetsOnly:{}));
+  if(!okText&&!okLegacy){
+    if(!silent)toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir.');
+    return false;
+  }
+  if(!okAssets&&!silent){
+    toast('Teks profil tersimpan, tapi ukuran gambar terlalu besar untuk penyimpanan lokal.');
+  }
+  return true;
+}
 
 /* ---------- Util ---------- */
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2400)}
@@ -392,6 +712,33 @@ function money(n,c){
   catch(e){return c+' '+Number(n).toFixed(d)}
 }
 function fmtDate(s,short){if(!s)return '-';var d=new Date(s+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:short?'short':'long',year:'numeric'})}
+
+/* ---------- Terbilang Bahasa Indonesia ---------- */
+function terbilangInt(n){
+  var words=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];
+  n=Math.floor(Math.abs(n));
+  if(n<12)return words[n];
+  if(n<20)return terbilangInt(n-10)+' Belas';
+  if(n<100)return terbilangInt(Math.floor(n/10))+' Puluh'+(n%10?' '+terbilangInt(n%10):'');
+  if(n<200)return 'Seratus'+(n%100?' '+terbilangInt(n%100):'');
+  if(n<1000)return terbilangInt(Math.floor(n/100))+' Ratus'+(n%100?' '+terbilangInt(n%100):'');
+  if(n<2000)return 'Seribu'+(n%1000?' '+terbilangInt(n%1000):'');
+  if(n<1000000)return terbilangInt(Math.floor(n/1000))+' Ribu'+(n%1000?' '+terbilangInt(n%1000):'');
+  if(n<1000000000)return terbilangInt(Math.floor(n/1000000))+' Juta'+(n%1000000?' '+terbilangInt(n%1000000):'');
+  if(n<1000000000000)return terbilangInt(Math.floor(n/1000000000))+' Miliar'+(n%1000000000?' '+terbilangInt(n%1000000000):'');
+  return terbilangInt(Math.floor(n/1000000000000))+' Triliun'+(n%1000000000000?' '+terbilangInt(n%1000000000000):'');
+}
+function terbilang(n,c){
+  var curNames={IDR:'Rupiah',USD:'Dolar AS',EUR:'Euro',SGD:'Dolar Singapura',MYR:'Ringgit Malaysia'};
+  var unit=curNames[c]||c||'Rupiah';
+  n=Number(n)||0;
+  var whole=Math.floor(Math.abs(n));
+  var frac=Math.round((Math.abs(n)-whole)*100);
+  var out=(n<0?'Minus ':'')+(whole===0?'Nol':terbilangInt(whole));
+  if(frac>0&&c!=='IDR')out+=' Koma '+terbilangInt(frac);
+  return out+' '+unit;
+}
+
 function hasDurVal(i){return i.dur!==''&&i.dur!==null&&i.dur!==undefined}
 function itemDur(i,inv){
   if(inv&&inv.showDuration===false)return 1;
@@ -410,16 +757,36 @@ function fmtDur(i){
   return d+(u?' '+u:'');
 }
 function calc(inv){
-  var sub=inv.items.reduce(function(a,i){return a+itemTotal(i,inv)},0);
-  var disc=Math.min(+inv.discount||0,sub),base=sub-disc,tax=base*((+inv.tax||0)/100);
-  return {sub:sub,disc:disc,tax:tax,total:base+tax};
+  var sub=(inv.items||[]).reduce(function(a,i){return a+itemTotal(i,inv)},0);
+  if(inv.docType==='receipt'&&inv.receiptMode!=='barang'&&(+inv.receiptAmount||0)>0){
+    sub=+inv.receiptAmount;
+    return {sub:sub,disc:0,tax:0,total:sub,paid:sub,rem:0};
+  }
+  var disc=Math.min(+inv.discount||0,sub),base=sub-disc,tax=base*((+inv.tax||0)/100),total=base+tax;
+  var paid=+inv.paidAmount||0;
+  return {sub:sub,disc:disc,tax:tax,total:total,paid:paid,rem:total-paid};
 }
-function statusOf(inv){if(inv.status==='lunas')return 'lunas';return (inv.due&&inv.due<today())?'telat':'belum'}
+function statusOf(inv){
+  if(inv.docType==='receipt')return 'lunas';
+  if(inv.status==='lunas')return 'lunas';
+  if(inv.docType==='invoice'&&inv.due&&inv.due<today())return 'telat';
+  return 'belum';
+}
 var STATUS_TXT={lunas:'LUNAS',telat:'TERLAMBAT',belum:'BELUM DIBAYAR'};
-function nextNumber(){
-  var p=settings.prefix||'INV',max=0,re=new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-(\\d+)$');
+function prefixFor(dt){
+  var m=DOC_META[dt]||DOC_META.invoice;
+  return (settings[m.prefixKey]||m.defPrefix).trim()||m.defPrefix;
+}
+function nextNumber(dt){
+  var p=prefixFor(dt||'invoice'),max=0,re=new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-(\\d+)$');
   invoices.forEach(function(i){var m=re.exec(i.number);if(m)max=Math.max(max,parseInt(m[1],10))});
   return p+'-'+String(max+1).padStart(4,'0');
+}
+function isAutoNumber(num){
+  return ['invoice','nota','receipt'].some(function(dt){
+    var p=prefixFor(dt);
+    return new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'-\\d+$').test(num||'');
+  });
 }
 function newItem(){return {desc:'',qty:1,qtyUnit:'unit',dur:1,durUnit:'hari',price:0}}
 function nextItem(){
@@ -427,8 +794,11 @@ function nextItem(){
   return {desc:'',qty:1,qtyUnit:last?last.qtyUnit:'unit',dur:1,durUnit:last?last.durUnit:'hari',price:0};
 }
 function normalize(inv){
-  var d={showLogo:true,showStamp:true,showSign:true,logoSize:60,stampSize:100,signSize:70,accent:DEF_ACCENT};
+  var d={docType:'invoice',theme:'modern',showLogo:true,showStamp:true,showSign:true,logoSize:60,stampSize:100,signSize:70,
+    accent:DEF_ACCENT,payMethod:'Transfer Bank',receiptMode:'uang',receiptPurpose:'',receiptAmount:0,
+    paidAmount:0,showPrice:true,city:settings.city||'',counterName:'',counterLabel:''};
   Object.keys(d).forEach(function(k){if(inv[k]===undefined)inv[k]=d[k]});
+  if(!DOC_META[inv.docType])inv.docType='invoice';
   if(inv.showDuration===undefined){
     inv.showDuration=Array.isArray(inv.items)&&inv.items.some(function(i){return i.dur!==undefined});
   }
@@ -440,18 +810,95 @@ function normalize(inv){
   });
   return inv;
 }
-function blank(){
-  return normalize({id:uid(),number:nextNumber(),status:'belum',date:today(),due:addDays(today(),14),currency:'IDR',
-    showDuration:true,clientName:'',clientAddress:'',clientContact:'',items:[newItem()],tax:settings.tax||0,discount:0,notes:settings.notes||''});
+function blank(dt){
+  dt=DOC_META[dt]?dt:'invoice';
+  var m=DOC_META[dt];
+  return normalize({
+    id:uid(),docType:dt,theme:(cur&&cur.theme)||'modern',number:nextNumber(dt),status:m.defStatus,
+    date:today(),due:addDays(today(),14),currency:'IDR',showDuration:true,showPrice:dt!=='receipt',
+    payMethod:dt==='nota'?'Tunai':'Transfer Bank',receiptMode:'uang',receiptPurpose:'',receiptAmount:0,
+    paidAmount:0,city:settings.city||'',counterName:'',counterLabel:dt==='receipt'?'Yang Menyerahkan':'Penerima / Pembeli',
+    clientName:'',clientAddress:'',clientContact:'',items:[newItem()],
+    tax:dt==='invoice'?(settings.tax||0):0,discount:0,notes:settings.notes||''
+  });
 }
 function clone(o){return JSON.parse(JSON.stringify(o))}
+
+/* ---------- AdMob Android Bridge ---------- */
+var admobState={inited:false,bannerShown:false,actionCount:0};
+function getAdCfg(){
+  return (settings.androidCfg&&settings.androidCfg.admob)||DEF_ANDROID.admob;
+}
+function isAndroidNative(){
+  var C=window.Capacitor;
+  return !!(C&&C.getPlatform&&C.getPlatform()==='android'&&C.Plugins&&C.Plugins.AdMob);
+}
+function initAdMob(){
+  var cfg=getAdCfg();
+  if(!cfg.enabled||!isAndroidNative()||admobState.inited)return;
+  var AdMob=window.Capacitor.Plugins.AdMob;
+  admobState.inited=true;
+  AdMob.initialize({
+    initializeForTesting:!!cfg.testingMode
+  }).then(function(){
+    showAdBanner();
+    prepareInterstitial();
+  }).catch(function(){});
+}
+function showAdBanner(){
+  var cfg=getAdCfg();
+  if(!cfg.enabled||!cfg.bannerId||!isAndroidNative())return;
+  var AdMob=window.Capacitor.Plugins.AdMob;
+  AdMob.showBanner({
+    adId:cfg.bannerId,
+    adSize:'ADAPTIVE_BANNER',
+    position:'BOTTOM_CENTER',
+    margin:0,
+    isTesting:!!cfg.testingMode
+  }).then(function(){
+    admobState.bannerShown=true;
+    document.body.classList.add('has-ad-banner');
+  }).catch(function(){});
+}
+function hideAdBanner(){
+  if(!admobState.bannerShown||!isAndroidNative())return;
+  window.Capacitor.Plugins.AdMob.hideBanner().catch(function(){});
+  document.body.classList.remove('has-ad-banner');
+}
+function resumeAdBanner(){
+  var cfg=getAdCfg();
+  if(!cfg.enabled||!isAndroidNative())return;
+  if(admobState.bannerShown){
+    window.Capacitor.Plugins.AdMob.resumeBanner().then(function(){
+      document.body.classList.add('has-ad-banner');
+    }).catch(function(){});
+  }
+}
+function prepareInterstitial(){
+  var cfg=getAdCfg();
+  if(!cfg.enabled||!cfg.interstitialId||!isAndroidNative())return;
+  window.Capacitor.Plugins.AdMob.prepareInterstitial({
+    adId:cfg.interstitialId,
+    isTesting:!!cfg.testingMode
+  }).catch(function(){});
+}
+function maybeShowInterstitial(){
+  var cfg=getAdCfg();
+  if(!cfg.enabled||!cfg.interstitialId||!isAndroidNative())return;
+  var every=Math.max(1,parseInt(cfg.interstitialEveryNPrints,10)||3);
+  admobState.actionCount++;
+  if(admobState.actionCount%every!==0)return;
+  window.Capacitor.Plugins.AdMob.showInterstitial()
+    .then(function(){prepareInterstitial()})
+    .catch(function(){prepareInterstitial()});
+}
 
 /* ---------- Navigasi ---------- */
 var NAV=[
   {v:'home',t:'Beranda',i:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
-  {v:'editor',t:'Buat Invoice',i:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>'},
+  {v:'editor',t:'Buat Dokumen',i:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>'},
   {v:'list',t:'Daftar',i:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'},
-  {v:'settings',t:'Profil',i:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>'}
+  {v:'settings',t:'Profil & AdMob',i:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>'}
 ];
 function buildNav(){
   ['navSide','navTab'].forEach(function(id){
@@ -467,8 +914,33 @@ function show(v){
   document.querySelectorAll('[data-view]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v)});
   if(v==='home')renderHome();
   if(v==='list')renderList();
+  if(v==='settings')fillSettings();
   if(v==='editor')renderPreview();
   window.scrollTo(0,0);
+}
+
+/* ---------- 8 Tema Bentuk ---------- */
+function buildThemePicker(){
+  var box=$('themeGrid');box.innerHTML='';
+  THEMES.forEach(function(th){
+    var bars='';
+    for(var i=1;i<=th.bars;i++)bars+='<i class="b'+i+'"></i>';
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='th-opt';btn.setAttribute('data-th',th.id);
+    btn.innerHTML='<div class="th-mini '+th.cls+'">'+bars+'</div><span>'+th.name+'</span>';
+    btn.onclick=function(){
+      cur.theme=th.id;
+      highlightTheme();
+      renderPreview();
+    };
+    box.appendChild(btn);
+  });
+}
+function highlightTheme(){
+  var active=(cur&&cur.theme)||'modern';
+  document.querySelectorAll('.th-opt').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-th')===active);
+  });
 }
 
 /* ---------- Gambar ---------- */
@@ -505,24 +977,52 @@ function removeWhite(u){
   });
 }
 
-/* ---------- Editor: form ---------- */
-var FIELDS=['number','status','date','due','currency','accent','clientName','clientAddress','clientContact','tax','discount','notes'];
+/* ---------- Editor: Form ---------- */
+var FIELDS=['number','status','date','due','payMethod','receiptMode','city','currency','accent','clientName','clientAddress','clientContact','receiptPurpose','receiptAmount','tax','discount','paidAmount','notes','counterName','counterLabel'];
+
+function updateEditorForDocType(){
+  var dt=cur.docType||'invoice',m=DOC_META[dt]||DOC_META.invoice;
+  var isInv=dt==='invoice',isNota=dt==='nota',isRec=dt==='receipt',isRecBarang=isRec&&cur.receiptMode==='barang';
+  document.querySelectorAll('#docTabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-dt')===dt)});
+  $('fStatusWrap').classList.toggle('hidden',isRec);
+  $('fDueWrap').classList.toggle('hidden',!isInv);
+  $('fPayWrap').classList.toggle('hidden',isInv||isRecBarang);
+  $('fRecModeWrap').classList.toggle('hidden',!isRec);
+  $('sec2Title').textContent=m.clientSec;
+  $('lblClientName').textContent=m.clientLbl;
+  $('fRecPurposeWrap').classList.toggle('hidden',!isRec);
+  $('lblPurpose').textContent=isRecBarang?'Keterangan serah terima barang / acara':'Untuk pembayaran / keperluan';
+  $('fRecAmtWrap').classList.toggle('hidden',!isRec||isRecBarang);
+  $('sec3Title').textContent=isRecBarang?'Daftar barang / alat yang diterima':(isRec?'Rincian item (opsional)':'Item');
+  $('showPriceWrap').classList.toggle('hidden',!isRecBarang);
+  $('taxDiscRow').classList.toggle('hidden',isRec);
+  $('fPaidWrap').classList.toggle('hidden',!isNota);
+  $('fCounterWrap').classList.toggle('hidden',isInv);
+  $('lblSigner').textContent=isRec?'Nama penerima (pihak kami)':'Nama penandatangan';
+  $('lblCounter').textContent=isRec?'Nama yang menyerahkan (pihak kedua)':'Nama pembeli / penerima';
+}
+
 function fillForm(){
-  FIELDS.forEach(function(f){$(f).value=cur[f]});
+  FIELDS.forEach(function(f){$(f).value=cur[f]==null?'':cur[f]});
   $('showDuration').checked=!!cur.showDuration;
+  $('showPrice').checked=cur.showPrice!==false;
   ASSETS.forEach(function(a){$('show_'+a.key).checked=!!cur[a.showProp];$('size_'+a.key).value=cur[a.sizeProp]});
   $('signer').value=settings.signer||'';$('signerTitle').value=settings.signerTitle||'';
+  updateEditorForDocType();
+  highlightTheme();
   refreshThumbs();renderItems();renderPreview();
 }
 function readForm(){
   FIELDS.forEach(function(f){cur[f]=$(f).value});
   cur.number=cur.number.trim();
   cur.showDuration=$('showDuration').checked;
+  cur.showPrice=$('showPrice').checked;
   ASSETS.forEach(function(a){cur[a.showProp]=$('show_'+a.key).checked;cur[a.sizeProp]=+$('size_'+a.key).value});
 }
 function renderItems(){
   var box=$('items');box.innerHTML='';
   var useDur=!!cur.showDuration;
+  var hidePrice=(cur.docType==='receipt'&&cur.receiptMode==='barang'&&!cur.showPrice);
   cur.items.forEach(function(it,idx){
     var row=document.createElement('div');row.className='it';
     row.innerHTML=
@@ -540,13 +1040,14 @@ function renderItems(){
           '<input class="f-du" type="text" list="durUnits" placeholder="hari" value="'+esc(it.durUnit||'')+'">'+
         '</div></div>':'')+
       '</div>'+
-      '<div class="it-bot">'+
+      (hidePrice?'':'<div class="it-bot">'+
         '<div><small>'+(useDur?'Harga satuan (per unit / durasi)':'Harga satuan')+'</small>'+
           '<input class="f-price" type="number" min="0" step="any" inputmode="decimal" value="'+esc(it.price)+'"></div>'+
         '<div class="lt"></div>'+
-      '</div>';
+      '</div>');
     var lt=row.querySelector('.lt');
     function upd(){
+      if(!lt)return;
       var sub=itemTotal(it,cur);
       var hint=useDur&&hasDurVal(it)?(fmtQty(it)+' \u00d7 '+fmtDur(it)):fmtQty(it);
       lt.innerHTML='<span>'+esc(hint)+'</span>'+esc(money(sub,cur.currency));
@@ -558,7 +1059,8 @@ function renderItems(){
       row.querySelector('.f-dur').oninput=function(){it.dur=this.value;upd();renderPreview()};
       row.querySelector('.f-du').oninput=function(){it.durUnit=this.value;upd();renderPreview()};
     }
-    row.querySelector('.f-price').oninput=function(){it.price=this.value;upd();renderPreview()};
+    var pr=row.querySelector('.f-price');
+    if(pr)pr.oninput=function(){it.price=this.value;upd();renderPreview()};
     row.querySelector('.x').onclick=function(){
       if(cur.items.length>1)cur.items.splice(idx,1);else cur.items=[newItem()];
       renderItems();renderPreview();
@@ -567,7 +1069,7 @@ function renderItems(){
   });
 }
 
-/* ---------- Editor: aset (logo, stempel, ttd) ---------- */
+/* ---------- Editor: Aset (logo, stempel, ttd) ---------- */
 function buildAssets(){
   var box=$('assets');box.innerHTML='';
   ASSETS.forEach(function(a){
@@ -602,7 +1104,7 @@ function refreshThumbs(){
   });
 }
 
-/* ---------- Pad tanda tangan ---------- */
+/* ---------- Pad Tanda Tangan ---------- */
 var sig={on:false,color:'#111827',last:null,dirty:false};
 function sigPos(e){var cv=$('sigCanvas'),r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
 function sigClear(){var cv=$('sigCanvas');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);sig.dirty=false}
@@ -638,54 +1140,155 @@ function initSigPad(){
   };
 }
 
-/* ---------- Pratinjau kertas ---------- */
+/* ---------- Pratinjau Kertas (Invoice, Nota, Tanda Terima + 8 Tema) ---------- */
 function paperHTML(inv,s){
+  var dt=inv.docType||'invoice',m=DOC_META[dt]||DOC_META.invoice;
   var t=calc(inv),c=inv.currency,st=statusOf(inv);
-  var useDur=!!inv.showDuration,cols=useDur?5:4;
-  var rows=inv.items.filter(function(i){return i.desc||+i.price}).map(function(i){
-    var line=itemTotal(i,inv);
-    return '<tr><td>'+esc(i.desc)+'</td><td class="r">'+esc(fmtQty(i))+'</td>'+
-      (useDur?'<td class="r">'+esc(fmtDur(i))+'</td>':'')+
-      '<td class="r">'+money(+i.price||0,c)+'</td><td class="r">'+money(line,c)+'</td></tr>';
-  }).join('')||'<tr><td colspan="'+cols+'" style="color:#94a3b8;text-align:center;padding:20px">Belum ada item</td></tr>';
+  var useDur=!!inv.showDuration;
+  var isRec=dt==='receipt',isNota=dt==='nota',isRecBarang=isRec&&inv.receiptMode==='barang';
+  var showPriceCol=!(isRecBarang&&!inv.showPrice);
+  var filledItems=(inv.items||[]).filter(function(i){return i.desc||+i.price});
+
   var logo=(s.logo&&inv.showLogo)?'<img src="'+esc(s.logo)+'" alt="" style="height:'+(+inv.logoSize||60)+'px;max-width:230px">':'';
   var hasSt=s.stamp&&inv.showStamp,hasSg=s.sign&&inv.showSign;
-  var sh=+inv.stampSize||100,gh=+inv.signSize||70,ah=Math.max(hasSt?sh:0,hasSg?gh:0,36)+10;
-  var sign=(hasSt||hasSg||s.signer)?'<div class="p-sign"><div>Hormat kami,</div><div class="area" style="height:'+ah+'px">'+
+  var sh=+inv.stampSize||100,gh=+inv.signSize||70,ah=Math.max(hasSt?sh:0,hasSg?gh:0,44)+10;
+  var locDate=(inv.city?esc(inv.city)+', ':'')+fmtDate(inv.date);
+
+  var ourSignLabel=isRec?'Yang Menerima,':'Hormat kami,';
+  var ourSign='<div class="p-sign"><div class="dt">'+locDate+'</div><div>'+ourSignLabel+'</div><div class="area" style="height:'+ah+'px">'+
     (hasSt?'<img class="st" alt="" src="'+esc(s.stamp)+'" style="height:'+sh+'px;max-width:64%">':'')+
     (hasSg?'<img class="sg" alt="" src="'+esc(s.sign)+'" style="height:'+gh+'px;max-width:64%">':'')+
-    '</div><div class="ln">'+esc(s.signer||'')+'</div>'+(s.signerTitle?'<div class="ttl">'+esc(s.signerTitle)+'</div>':'')+'</div>':'';
-  return '<div class="p-bar"></div><div class="p-in">'+
-    (st==='lunas'?'<div class="wm">LUNAS</div>':'')+
-    '<div class="p-head"><div class="p-brand">'+logo+'<div class="nm">'+esc(s.name||'Nama Bisnis Anda')+'</div><div class="ad">'+
-      esc(s.address)+(s.phone?'\n'+esc(s.phone):'')+(s.email?'\n'+esc(s.email):'')+'</div></div>'+
-    '<div class="p-title"><h2>INVOICE</h2></div></div>'+
-    '<div class="p-info"><div><h4>Ditagihkan kepada</h4><div class="cn">'+esc(inv.clientName||'-')+'</div><div class="ca">'+esc(inv.clientAddress)+(inv.clientContact?'\n'+esc(inv.clientContact):'')+'</div></div>'+
-      '<div class="p-kv"><span>No. invoice</span><span>'+esc(inv.number||'-')+'</span><span>Tanggal</span><span>'+fmtDate(inv.date)+'</span>'+
-      '<span>Jatuh tempo</span><span>'+fmtDate(inv.due)+'</span><span>Status</span><span><span class="pill '+st+'">'+STATUS_TXT[st]+'</span></span></div></div>'+
-    '<div class="p-tbl-wrap"><table class="p-tbl"><thead><tr><th>DESKRIPSI</th><th class="r">JML</th>'+(useDur?'<th class="r">DURASI</th>':'')+'<th class="r">HARGA</th><th class="r">TOTAL</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<div class="p-tot"><div><span>Subtotal</span><span>'+money(t.sub,c)+'</span></div>'+
+    '</div><div class="ln">'+esc(s.signer||'')+'</div>'+(s.signerTitle?'<div class="ttl">'+esc(s.signerTitle)+'</div>':'')+'</div>';
+
+  var counterSign='';
+  if(isNota||isRec){
+    var cLbl=(inv.counterLabel||'').trim()||(isRec?'Yang Menyerahkan,':'Penerima / Pembeli,');
+    var cNm=(inv.counterName||'').trim()||(isRec?(inv.clientName||''):'');
+    counterSign='<div class="p-sign"><div class="dt">&nbsp;</div><div>'+esc(cLbl)+'</div><div class="area" style="height:'+ah+'px"></div><div class="ln">'+esc(cNm)+'</div></div>';
+  }
+
+  var titleTxt=isRec?(isRecBarang?'TANDA TERIMA BARANG':'TANDA TERIMA'):m.title;
+  var headHTML='<div class="p-head"><div class="p-brand">'+logo+'<div class="nm">'+esc(s.name||'Nama Bisnis Anda')+'</div><div class="ad">'+
+    esc(s.address)+(s.phone?'\n'+esc(s.phone):'')+(s.email?'\n'+esc(s.email):'')+'</div></div>'+
+    '<div class="p-title"><h2>'+titleTxt+'</h2><div class="p-subno">No. '+esc(inv.number||'-')+'</div></div></div>';
+
+  function buildTable(){
+    var cols=(useDur?2:1)+(showPriceCol?3:1);
+    var rows=filledItems.map(function(i){
+      var line=itemTotal(i,inv);
+      return '<tr><td>'+esc(i.desc)+'</td><td class="r">'+esc(fmtQty(i))+'</td>'+
+        (useDur?'<td class="r">'+esc(fmtDur(i))+'</td>':'')+
+        (showPriceCol?'<td class="r">'+money(+i.price||0,c)+'</td><td class="r">'+money(line,c)+'</td>':'')+
+        '</tr>';
+    }).join('')||'<tr><td colspan="'+cols+'" style="color:#94a3b8;text-align:center;padding:18px">Belum ada item</td></tr>';
+    return '<div class="p-tbl-wrap"><table class="p-tbl"><thead><tr><th>DESKRIPSI</th><th class="r">JML</th>'+
+      (useDur?'<th class="r">DURASI</th>':'')+
+      (showPriceCol?'<th class="r">HARGA</th><th class="r">TOTAL</th>':'')+
+      '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+
+  var bodyHTML='';
+  if(isRec&&!isRecBarang){
+    var purposeTxt=(inv.receiptPurpose||'').trim()||(filledItems.length?filledItems.map(function(i){return i.desc+(+i.qty?' ('+fmtQty(i)+(useDur&&hasDurVal(i)?' \u00d7 '+fmtDur(i):'')+')':'')}).join(', '):'-');
+    bodyHTML=
+      '<div class="p-receipt-box">'+
+        '<div class="p-rc-row"><b>Telah terima dari</b><span>:</span><div><strong>'+esc(inv.clientName||'-')+'</strong>'+
+          (inv.clientAddress?'<div style="color:#475569;font-size:12px">'+esc(inv.clientAddress)+'</div>':'')+
+          (inv.clientContact?'<div style="color:#64748b;font-size:12px">'+esc(inv.clientContact)+'</div>':'')+
+        '</div></div>'+
+        '<div class="p-rc-row"><b>Uang sejumlah</b><span>:</span><div><div class="p-terbilang"># '+esc(terbilang(t.total,c))+' #</div></div></div>'+
+        '<div class="p-rc-row"><b>Untuk pembayaran</b><span>:</span><div style="white-space:pre-line">'+esc(purposeTxt)+'</div></div>'+
+        '<div class="p-rc-row"><b>Metode pembayaran</b><span>:</span><div>'+esc(inv.payMethod||'Tunai')+' &middot; '+fmtDate(inv.date)+'</div></div>'+
+        '<div class="p-rc-row"><b>Nominal</b><span>:</span><div><span class="p-amount-badge">'+money(t.total,c)+'</span></div></div>'+
+      '</div>'+
+      (filledItems.length?buildTable():'');
+  }else if(isRecBarang){
+    bodyHTML=
+      '<div class="p-info"><div><h4>Telah terima dari</h4><div class="cn">'+esc(inv.clientName||'-')+'</div><div class="ca">'+esc(inv.clientAddress)+(inv.clientContact?'\n'+esc(inv.clientContact):'')+'</div></div>'+
+        '<div class="p-kv"><span>No. dokumen</span><span>'+esc(inv.number||'-')+'</span><span>Tanggal</span><span>'+fmtDate(inv.date)+'</span>'+
+        '<span>Status</span><span><span class="pill lunas">DITERIMA</span></span></div></div>'+
+      (inv.receiptPurpose?'<div class="p-notes-wrap" style="margin-bottom:12px;color:#334155"><b>Keterangan:</b> '+esc(inv.receiptPurpose)+'</div>':'')+
+      buildTable()+
+      (showPriceCol?'<div class="p-tot"><div class="gr"><span>Total Nilai</span><span>'+money(t.total,c)+'</span></div></div>':'');
+  }else{
+    var kvRows='<span>No. '+esc(m.label.toLowerCase())+'</span><span>'+esc(inv.number||'-')+'</span><span>Tanggal</span><span>'+fmtDate(inv.date)+'</span>'+
+      (dt==='invoice'?'<span>Jatuh tempo</span><span>'+fmtDate(inv.due)+'</span>':'<span>Pembayaran</span><span>'+esc(inv.payMethod||'Tunai')+'</span>')+
+      '<span>Status</span><span><span class="pill '+st+'">'+STATUS_TXT[st]+'</span></span>';
+    var totHTML='<div class="p-tot"><div><span>Subtotal</span><span>'+money(t.sub,c)+'</span></div>'+
       (t.disc?'<div><span>Diskon</span><span>-'+money(t.disc,c)+'</span></div>':'')+
       (+inv.tax?'<div><span>Pajak ('+esc(+inv.tax)+'%)</span><span>'+money(t.tax,c)+'</span></div>':'')+
-      '<div class="gr"><span>Total</span><span>'+money(t.total,c)+'</span></div></div>'+
-    '<div class="p-foot"><div class="p-notes">'+(inv.notes?'<b>Catatan</b>'+esc(inv.notes):'')+'</div>'+sign+'</div>'+
-    '<div class="p-thanks">Terima kasih atas kepercayaan Anda.</div></div>';
+      '<div class="gr"><span>Total</span><span>'+money(t.total,c)+'</span></div>'+
+      (isNota&&t.paid>0?'<div class="subrow"><span>Dibayar / DP</span><span>'+money(t.paid,c)+'</span></div>'+
+        (t.rem>0?'<div class="rem"><span>Sisa Tagihan</span><span>'+money(t.rem,c)+'</span></div>':
+          (t.rem<0?'<div class="rem ok"><span>Kembalian</span><span>'+money(Math.abs(t.rem),c)+'</span></div>':
+            '<div class="rem ok"><span>Keterangan</span><span>LUNAS</span></div>')):'')+
+      '</div>';
+    bodyHTML=
+      '<div class="p-info"><div><h4>'+esc(m.clientSec)+'</h4><div class="cn">'+esc(inv.clientName||'-')+'</div><div class="ca">'+esc(inv.clientAddress)+(inv.clientContact?'\n'+esc(inv.clientContact):'')+'</div></div>'+
+        '<div class="p-kv">'+kvRows+'</div></div>'+
+      buildTable()+totHTML;
+  }
+
+  var footHTML='';
+  if(isNota||isRec){
+    footHTML=(inv.notes?'<div class="p-notes p-notes-wrap" style="margin-top:18px"><b>Catatan</b>'+esc(inv.notes)+'</div>':'')+
+      '<div class="p-signs dual">'+counterSign+ourSign+'</div>';
+  }else{
+    footHTML='<div class="p-foot"><div class="p-notes">'+(inv.notes?'<b>Catatan</b>'+esc(inv.notes):'')+'</div>'+
+      ((hasSt||hasSg||s.signer)?ourSign:'')+'</div>';
+  }
+
+  var wm=(!isRec&&st==='lunas')?'<div class="wm">LUNAS</div>':(isRec?'<div class="wm" style="font-size:32px">DITERIMA</div>':'');
+  var thanks=isRec?'Dokumen ini merupakan bukti tanda terima yang sah.':'Terima kasih atas kepercayaan Anda.';
+  return '<div class="p-bar"></div><div class="p-in">'+wm+headHTML+bodyHTML+footHTML+'<div class="p-thanks">'+thanks+'</div></div>';
 }
+
 function renderPreview(){
   if(!cur)return;
   readForm();
   settings.signer=$('signer').value;settings.signerTitle=$('signerTitle').value;
-  var p=$('paper');p.style.setProperty('--ac',cur.accent||DEF_ACCENT);
+  var p=$('paper');
+  p.className='t-'+(cur.theme||'modern');
+  p.style.setProperty('--ac',cur.accent||DEF_ACCENT);
   p.innerHTML=paperHTML(cur,settings);
-  $('tbTitle').textContent=cur.number||'Invoice baru';
+  var m=DOC_META[cur.docType||'invoice']||DOC_META.invoice;
+  $('tbTitle').textContent=(cur.number||m.label+' baru')+' ('+m.label+')';
   $('tbTotal').textContent='Total '+money(calc(cur).total,cur.currency)+(cur.clientName?' · '+cur.clientName:'');
 }
-['number','status','date','due','currency','accent','clientName','clientAddress','clientContact','tax','discount','notes','signer','signerTitle'].forEach(function(id){
-  $(id).addEventListener('input',renderPreview);$(id).addEventListener('change',renderPreview);
+
+/* ---------- Event Listeners Editor ---------- */
+FIELDS.concat(['signer','signerTitle']).forEach(function(id){
+  $(id).addEventListener('input',renderPreview);
+  $(id).addEventListener('change',renderPreview);
 });
-$('signer').addEventListener('change',function(){settings.signer=this.value;saveSettings()});
-$('signerTitle').addEventListener('change',function(){settings.signerTitle=this.value;saveSettings()});
-['#4f46e5','#0ea5e9','#059669','#d97706','#dc2626','#0f172a'].forEach(function(c){
+$('receiptMode').addEventListener('change',function(){cur.receiptMode=this.value;updateEditorForDocType();renderItems();renderPreview()});
+$('showPrice').addEventListener('change',function(){cur.showPrice=this.checked;renderItems();renderPreview()});
+$('signer').addEventListener('change',function(){settings.signer=this.value;saveSettings(true)});
+$('signerTitle').addEventListener('change',function(){settings.signerTitle=this.value;saveSettings(true)});
+
+$('docTabs').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-dt]');if(!b)return;
+  var dt=b.getAttribute('data-dt');if(dt===cur.docType)return;
+  var m=DOC_META[dt];
+  cur.docType=dt;
+  var isExisting=invoices.some(function(i){return i.id===cur.id});
+  if(!isExisting){
+    if(isAutoNumber(cur.number)||!cur.number){cur.number=nextNumber(dt);$('number').value=cur.number}
+    cur.status=m.defStatus;$('status').value=cur.status;
+    if(!cur.counterLabel||cur.counterLabel==='Penerima / Pembeli'||cur.counterLabel==='Yang Menyerahkan'){
+      cur.counterLabel=dt==='receipt'?'Yang Menyerahkan':'Penerima / Pembeli';
+      $('counterLabel').value=cur.counterLabel;
+    }
+  }
+  updateEditorForDocType();renderItems();renderPreview();
+});
+
+$('applyDefNotes').onclick=function(){
+  if(!settings.notes){toast('Catatan default di Profil masih kosong');return}
+  $('notes').value=settings.notes;cur.notes=settings.notes;renderPreview();toast('Catatan default diterapkan');
+};
+
+['#4f46e5','#0ea5e9','#059669','#d97706','#dc2626','#0f172a','#7c3aed','#be123c'].forEach(function(c){
   var b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Warna '+c);
   b.onclick=function(){$('accent').value=c;renderPreview()};$('swatches').appendChild(b);
 });
@@ -699,34 +1302,55 @@ $('seg').addEventListener('click',function(e){
   window.scrollTo(0,0);
 });
 
-/* ---------- Simpan / cetak ---------- */
+/* ---------- Simpan / Cetak ---------- */
 function saveInvoice(){
-  readForm();settings.signer=$('signer').value;settings.signerTitle=$('signerTitle').value;saveSettings();
-  if(!cur.number){toast('Nomor invoice wajib diisi');return false}
+  readForm();settings.signer=$('signer').value;settings.signerTitle=$('signerTitle').value;saveSettings(true);
+  if(!cur.number){toast('Nomor dokumen wajib diisi');return false}
   var dupe=invoices.some(function(i){return i.number===cur.number&&i.id!==cur.id});
-  if(dupe&&!confirm('Nomor invoice sudah dipakai. Tetap simpan?'))return false;
+  if(dupe&&!confirm('Nomor dokumen sudah dipakai. Tetap simpan?'))return false;
   var copy=clone(cur),idx=invoices.findIndex(function(i){return i.id===cur.id});
   if(idx>=0)invoices[idx]=copy;else invoices.unshift(copy);
-  if(store.set('im_invoices',invoices)){toast('Invoice tersimpan');return true}
+  if(store.set('im_invoices',invoices)){
+    toast((DOC_META[cur.docType]||DOC_META.invoice).label+' tersimpan');
+    maybeShowInterstitial();
+    return true;
+  }
+  toast('Gagal menyimpan dokumen: penyimpanan penuh.');
   return false;
 }
 function doPrint(){
   renderPreview();
   var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.PrintPlugin;
   if(P&&C.getPlatform&&C.getPlatform()==='android'){
-    P.print({name:cur.number||'Invoice'}).catch(function(){window.print()});
+    hideAdBanner();
+    P.print({name:cur.number||'Dokumen'}).then(function(){
+      resumeAdBanner();
+      maybeShowInterstitial();
+    }).catch(function(){
+      resumeAdBanner();
+      window.print();
+    });
   }else{window.print()}
 }
-function newInvoice(){cur=blank();fillForm();$('view-editor').className='view active m-form';document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')==='form')});show('editor')}
+function newDoc(dt){
+  cur=blank(dt||'invoice');fillForm();
+  $('view-editor').className='view active m-form';
+  document.querySelectorAll('#seg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')==='form')});
+  show('editor');
+}
 function openInvoice(inv,thenPrint){
   cur=normalize(clone(inv));fillForm();show('editor');
   if(thenPrint){$('view-editor').className='view active m-prev';setTimeout(doPrint,350)}
 }
 $('save').onclick=saveInvoice;
 $('print').onclick=doPrint;
-$('newInv').onclick=newInvoice;
-$('homeNew').onclick=newInvoice;
-$('listNew').onclick=newInvoice;
+$('newInv').onclick=function(){newDoc(cur?cur.docType:'invoice')};
+$('homeNewInv').onclick=function(){newDoc('invoice')};
+$('homeNewNota').onclick=function(){newDoc('nota')};
+$('homeNewRec').onclick=function(){newDoc('receipt')};
+$('listNewInv').onclick=function(){newDoc('invoice')};
+$('listNewNota').onclick=function(){newDoc('nota')};
+$('listNewRec').onclick=function(){newDoc('receipt')};
 
 /* ---------- Beranda ---------- */
 function sumGroup(list){
@@ -734,50 +1358,64 @@ function sumGroup(list){
   var k=Object.keys(m);return k.length?k.map(function(c){return money(m[c],c)}).join(' + '):money(0,'IDR');
 }
 function renderHome(){
-  var all=invoices,paid=all.filter(function(i){return statusOf(i)==='lunas'}),
-      late=all.filter(function(i){return statusOf(i)==='telat'}),open=all.filter(function(i){return statusOf(i)!=='lunas'});
-  $('homeSub').textContent=settings.name?('Ringkasan untuk '+settings.name+'.'):'Pantau tagihan Anda dalam sekilas.';
+  var all=invoices.map(function(x){return normalize(clone(x))});
+  var paid=all.filter(function(i){return statusOf(i)==='lunas'}),
+      late=all.filter(function(i){return statusOf(i)==='telat'}),
+      open=all.filter(function(i){return statusOf(i)!=='lunas'});
+  var nInv=all.filter(function(i){return i.docType==='invoice'}).length;
+  var nNota=all.filter(function(i){return i.docType==='nota'}).length;
+  var nRec=all.filter(function(i){return i.docType==='receipt'}).length;
+  $('homeSub').textContent=(settings.name?('Ringkasan '+settings.name+' · '):'')+nInv+' Invoice, '+nNota+' Nota, '+nRec+' Tanda Terima.';
   $('stats').innerHTML=
-    '<div class="stat"><div class="k">Total invoice</div><div class="v">'+all.length+'</div><div class="d">'+sumGroup(all)+'</div></div>'+
-    '<div class="stat warn"><div class="k">Belum dibayar</div><div class="v">'+sumGroup(open)+'</div><div class="d">'+open.length+' invoice</div></div>'+
-    '<div class="stat ok"><div class="k">Lunas</div><div class="v">'+sumGroup(paid)+'</div><div class="d">'+paid.length+' invoice</div></div>'+
+    '<div class="stat"><div class="k">Total dokumen</div><div class="v">'+all.length+'</div><div class="d">'+sumGroup(all)+'</div></div>'+
+    '<div class="stat warn"><div class="k">Belum dibayar</div><div class="v">'+sumGroup(open)+'</div><div class="d">'+open.length+' dokumen</div></div>'+
+    '<div class="stat ok"><div class="k">Lunas / Diterima</div><div class="v">'+sumGroup(paid)+'</div><div class="d">'+paid.length+' dokumen</div></div>'+
     '<div class="stat bad"><div class="k">Terlambat</div><div class="v">'+late.length+'</div><div class="d">'+sumGroup(late)+'</div></div>';
   $('recent').innerHTML=rowsHTML(all.slice(0,5),false);
 }
 
 /* ---------- Daftar ---------- */
 function rowsHTML(list,full){
-  if(!list.length)return '<div class="empty">Belum ada invoice. Tekan <b>+ Buat Invoice</b> untuk memulai.</div>';
-  return list.map(function(i){
-    var st=statusOf(i),id=esc(i.id);
-    return '<div class="inv-row"><div class="ir-main"><div class="ir-no">'+esc(i.number)+' <span class="pill '+st+'">'+STATUS_TXT[st]+'</span></div>'+
-      '<div class="ir-sub">'+esc(i.clientName||'Tanpa nama klien')+' · '+fmtDate(i.date,true)+' · jatuh tempo '+fmtDate(i.due,true)+'</div></div>'+
+  if(!list.length)return '<div class="empty">Belum ada dokumen. Tekan <b>+ Invoice</b>, <b>+ Nota</b>, atau <b>+ Tanda Terima</b> untuk memulai.</div>';
+  return list.map(function(raw){
+    var i=normalize(clone(raw)),st=statusOf(i),id=esc(i.id),dt=i.docType||'invoice',m=DOC_META[dt]||DOC_META.invoice;
+    var subInfo=esc(i.clientName||'Tanpa nama klien')+' · '+fmtDate(i.date,true)+(dt==='invoice'?' · jatuh tempo '+fmtDate(i.due,true):'');
+    return '<div class="inv-row"><div class="ir-main"><div class="ir-no"><span class="tag '+dt+'">'+m.badge+'</span> '+esc(i.number)+
+      ' <span class="pill '+st+'">'+(dt==='receipt'?'DITERIMA':STATUS_TXT[st])+'</span></div>'+
+      '<div class="ir-sub">'+subInfo+'</div></div>'+
       '<div class="ir-amt">'+money(calc(i).total,i.currency)+'</div><div class="ir-act">'+
       '<button class="btn sm sec" data-a="open" data-id="'+id+'">Buka</button>'+
       (full?'<button class="btn sm ghost" data-a="print" data-id="'+id+'">Cetak</button>'+
         '<button class="btn sm ghost" data-a="dup" data-id="'+id+'">Duplikat</button>'+
-        '<button class="btn sm ghost" data-a="paid" data-id="'+id+'">'+(i.status==='lunas'?'Tandai belum':'Tandai lunas')+'</button>'+
+        (dt!=='receipt'?'<button class="btn sm ghost" data-a="paid" data-id="'+id+'">'+(i.status==='lunas'?'Tandai belum':'Tandai lunas')+'</button>':'')+
         '<button class="btn sm ghost danger" data-a="del" data-id="'+id+'">Hapus</button>':'')+
       '</div></div>';
   }).join('');
 }
 function renderList(){
-  var q=$('q').value.trim().toLowerCase(),f=$('fStatus').value;
-  var list=invoices.filter(function(i){
+  var q=$('q').value.trim().toLowerCase(),f=$('fStatus').value,ft=$('fType').value;
+  var list=invoices.filter(function(raw){
+    var i=normalize(clone(raw));
+    if(ft!=='all'&&i.docType!==ft)return false;
     if(f!=='all'&&statusOf(i)!==f)return false;
-    return !q||(i.number+' '+i.clientName).toLowerCase().indexOf(q)>=0;
+    return !q||(i.number+' '+i.clientName+' '+(i.receiptPurpose||'')).toLowerCase().indexOf(q)>=0;
   });
   $('listBox').innerHTML=rowsHTML(list,true);
 }
-$('q').oninput=renderList;$('fStatus').onchange=renderList;
+$('q').oninput=renderList;$('fStatus').onchange=renderList;$('fType').onchange=renderList;
 function rowClick(e){
   var b=e.target.closest('button[data-a]');if(!b)return;
   var id=b.getAttribute('data-id'),a=b.getAttribute('data-a'),inv=invoices.find(function(i){return i.id===id});if(!inv)return;
   if(a==='open')openInvoice(inv,false);
   if(a==='print')openInvoice(inv,true);
-  if(a==='dup'){cur=normalize(clone(inv));cur.id=uid();cur.number=nextNumber();cur.status='belum';cur.date=today();cur.due=addDays(today(),14);fillForm();show('editor');toast('Duplikat dibuat, ubah lalu simpan')}
+  if(a==='dup'){
+    cur=normalize(clone(inv));cur.id=uid();cur.number=nextNumber(cur.docType);
+    cur.status=(DOC_META[cur.docType]||DOC_META.invoice).defStatus;
+    cur.date=today();cur.due=addDays(today(),14);
+    fillForm();show('editor');toast('Duplikat dibuat, ubah lalu simpan');
+  }
   if(a==='paid'){inv.status=inv.status==='lunas'?'belum':'lunas';store.set('im_invoices',invoices);renderList();toast('Status diperbarui')}
-  if(a==='del'&&confirm('Hapus invoice '+inv.number+'?')){invoices=invoices.filter(function(i){return i.id!==id});store.set('im_invoices',invoices);renderList()}
+  if(a==='del'&&confirm('Hapus dokumen '+inv.number+'?')){invoices=invoices.filter(function(i){return i.id!==id});store.set('im_invoices',invoices);renderList()}
 }
 $('listBox').addEventListener('click',rowClick);
 $('recent').addEventListener('click',rowClick);
@@ -803,30 +1441,119 @@ $('importFile').onchange=function(){
   r.onload=function(){
     try{
       var d=JSON.parse(r.result);if(!d||!Array.isArray(d.invoices))throw new Error('format');
-      if(!confirm('Impor akan menggabungkan '+d.invoices.length+' invoice. Lanjut?'))return;
+      if(!confirm('Impor akan menggabungkan '+d.invoices.length+' dokumen. Lanjut?'))return;
       d.invoices.forEach(function(n){if(!invoices.some(function(i){return i.id===n.id}))invoices.push(n)});
-      if(d.settings&&!settings.name){settings=Object.assign(settings,d.settings);saveSettings();fillSettings()}
+      if(d.settings){
+        ['name','address','phone','email','city','notes','signer','signerTitle','logo','stamp','sign'].forEach(function(k){
+          if(!settings[k]&&d.settings[k])settings[k]=d.settings[k];
+        });
+        saveSettings(true);fillSettings();
+      }
       store.set('im_invoices',invoices);renderList();toast('Impor selesai');
     }catch(e){toast('File cadangan tidak valid')}
   };
   r.readAsText(f);inp.value='';
 };
 
-/* ---------- Profil ---------- */
+/* ---------- Profil & Pengaturan Android / AdMob ---------- */
 function fillSettings(){
-  $('sName').value=settings.name;$('sAddress').value=settings.address;$('sPhone').value=settings.phone;$('sEmail').value=settings.email;
-  $('sPrefix').value=settings.prefix||'INV';$('sTax').value=settings.tax||0;$('sNotes').value=settings.notes||'';
+  $('sName').value=settings.name||'';$('sAddress').value=settings.address||'';
+  $('sPhone').value=settings.phone||'';$('sEmail').value=settings.email||'';
+  $('sCity').value=settings.city||'';
+  $('sPrefix').value=settings.prefix||'INV';
+  $('sPrefixNota').value=settings.prefixNota||'NTA';
+  $('sPrefixReceipt').value=settings.prefixReceipt||'TTR';
+  $('sTax').value=settings.tax||0;
+  $('sNotes').value=settings.notes||'';
+  var ac=settings.androidCfg||DEF_ANDROID,am=ac.admob||DEF_ANDROID.admob;
+  $('adAppPkg').value=ac.appId||'com.agastastudio.invoicemaker';
+  $('adAppName').value=ac.appName||'Invoice Maker';
+  $('adVerName').value=ac.versionName||'1.1.0';
+  $('adVerCode').value=ac.versionCode||2;
+  $('adMobAppId').value=am.appId||'';
+  $('adBannerId').value=am.bannerId||'';
+  $('adInterId').value=am.interstitialId||'';
+  $('adInterEvery').value=am.interstitialEveryNPrints||3;
+  $('adPrivacyUrl').value=ac.privacyPolicyUrl||'';
+  $('adEnabled').checked=!!am.enabled;
+  $('adTesting').checked=!!am.testingMode;
 }
-$('saveSettings').onclick=function(){
-  settings.name=$('sName').value;settings.address=$('sAddress').value;settings.phone=$('sPhone').value;settings.email=$('sEmail').value;
-  settings.prefix=$('sPrefix').value.trim()||'INV';settings.tax=+$('sTax').value||0;settings.notes=$('sNotes').value;
-  if(saveSettings()){toast('Profil tersimpan');renderPreview()}
+
+function readAndSaveProfile(showToast){
+  var prevNotes=lastSavedDefaultNotes;
+  settings.name=$('sName').value;
+  settings.address=$('sAddress').value;
+  settings.phone=$('sPhone').value;
+  settings.email=$('sEmail').value;
+  settings.city=$('sCity').value.trim();
+  settings.prefix=$('sPrefix').value.trim()||'INV';
+  settings.prefixNota=$('sPrefixNota').value.trim()||'NTA';
+  settings.prefixReceipt=$('sPrefixReceipt').value.trim()||'TTR';
+  settings.tax=+$('sTax').value||0;
+  settings.notes=$('sNotes').value;
+  if(saveSettings(!showToast)){
+    lastSavedDefaultNotes=settings.notes;
+    if(cur&&!invoices.some(function(i){return i.id===cur.id})){
+      var curNotesVal=$('notes').value;
+      if(!curNotesVal||curNotesVal===prevNotes){
+        cur.notes=settings.notes;
+        $('notes').value=settings.notes;
+      }
+      if(!$('city').value&&settings.city){
+        cur.city=settings.city;
+        $('city').value=settings.city;
+      }
+    }
+    renderPreview();
+    if(showToast)toast('Profil & catatan default tersimpan');
+  }
+}
+
+$('saveSettings').onclick=function(){readAndSaveProfile(true)};
+var profTimer;
+['sName','sAddress','sPhone','sEmail','sCity','sPrefix','sPrefixNota','sPrefixReceipt','sTax','sNotes'].forEach(function(id){
+  $(id).addEventListener('change',function(){readAndSaveProfile(false)});
+  $(id).addEventListener('input',function(){clearTimeout(profTimer);profTimer=setTimeout(function(){readAndSaveProfile(false)},400)});
+});
+
+function readAndroidCfg(){
+  settings.androidCfg={
+    appId:$('adAppPkg').value.trim()||'com.agastastudio.invoicemaker',
+    appName:$('adAppName').value.trim()||'Invoice Maker',
+    versionName:$('adVerName').value.trim()||'1.1.0',
+    versionCode:Math.max(1,parseInt($('adVerCode').value,10)||1),
+    targetSdkVersion:35,
+    minSdkVersion:23,
+    privacyPolicyUrl:$('adPrivacyUrl').value.trim(),
+    admob:{
+      enabled:$('adEnabled').checked,
+      testingMode:$('adTesting').checked,
+      appId:$('adMobAppId').value.trim()||'ca-app-pub-3940256099942544~3347511713',
+      bannerId:$('adBannerId').value.trim(),
+      interstitialId:$('adInterId').value.trim(),
+      interstitialEveryNPrints:Math.max(1,parseInt($('adInterEvery').value,10)||3)
+    }
+  };
+  return settings.androidCfg;
+}
+$('saveAdmob').onclick=function(){
+  readAndroidCfg();
+  if(saveSettings(false))toast('Pengaturan Android & AdMob tersimpan');
+};
+$('dlAndroidCfg').onclick=function(){
+  var cfg=readAndroidCfg();
+  saveSettings(true);
+  var data=JSON.stringify(cfg,null,2)+'\n';
+  var blob=new Blob([data],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='android-config.json';document.body.appendChild(a);a.click();a.remove();
+  toast('android-config.json diunduh — unggah ke root repo GitHub');
 };
 
 /* ---------- Mulai ---------- */
-buildNav();buildAssets();initSigPad();fillSettings();
-cur=blank();fillForm();
+buildNav();buildThemePicker();buildAssets();initSigPad();fillSettings();
+cur=blank('invoice');fillForm();
 show('home');
+initAdMob();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }

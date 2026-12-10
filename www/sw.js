@@ -1,6 +1,6 @@
 // Service worker sederhana: coba jaringan dulu (agar update cepat), cadangkan ke cache untuk mode offline.
-var CACHE = 'invoice-maker-v2';
-var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+var CACHE = 'invoice-maker-v3';
+var SHELL = ['./', 'index.html', 'admob-config.js', 'manifest.webmanifest', 'privacy-policy.html', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
