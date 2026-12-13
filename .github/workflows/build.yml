@@ -27,8 +27,9 @@ jobs:
           name: windows-exe
           path: dist/*.exe
 
-  macos:
-    runs-on: macos-latest
+  macos-intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
@@ -37,16 +38,36 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - name: Build DMG untuk macOS Intel (x64) & Apple Silicon (arm64)
-        run: npx electron-builder --mac dmg --x64 --arm64 --publish never
+      - name: Build DMG untuk macOS Intel (x64 - support macOS 11 s/d 15)
+        run: npx electron-builder --mac dmg --x64 --publish never
+      - name: Cek hasil build dist
+        run: ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
           name: macos-intel-x64-dmg
-          path: dist/*-x64.dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  macos-apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Build DMG untuk macOS Apple Silicon (M1/M2/M3/M4)
+        run: npx electron-builder --mac dmg --arm64 --publish never
+      - name: Cek hasil build dist
+        run: ls -lh dist/
       - uses: actions/upload-artifact@v4
         with:
           name: macos-apple-silicon-arm64-dmg
-          path: dist/*-arm64.dmg
+          path: dist/*.dmg
+          if-no-files-found: error
 
   android:
     runs-on: ubuntu-latest
@@ -62,7 +83,7 @@ jobs:
       - run: npm install
       - name: Tambah platform Android jika belum ada
         run: '[ -d android ] || npx cap add android'
-      - name: Patch Android (SDK 35, AdMob, PrintPlugin, Signing, ProGuard)
+      - name: Patch Android (SDK 35, PrintPlugin, Signing, ProGuard)
         run: node scripts/patch-android.js
       - name: Buat ikon dan splash Android dari folder assets
         run: npx capacitor-assets generate --android
@@ -81,7 +102,8 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$GITHUB_WORKSPACE/upload-keystore.jks"
+            echo "$KEYSTORE_B64" | tr -d '
+ ' | base64 -d > "$GITHUB_WORKSPACE/upload-keystore.jks"
             echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
           else
             echo "Keystore belum diisi di Secrets, melewati build signed AAB."
@@ -112,7 +134,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos, android]
+    needs: [windows, macos-intel, macos-apple-silicon, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
