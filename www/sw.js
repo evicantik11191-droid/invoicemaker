@@ -1,5 +1,5 @@
 // Service worker sederhana: coba jaringan dulu (agar update cepat), cadangkan ke cache untuk mode offline.
-var CACHE = 'invoice-maker-v4';
+var CACHE = 'invoice-maker-v5';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'privacy-policy.html', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
