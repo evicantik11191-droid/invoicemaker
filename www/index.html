@@ -12,7 +12,6 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Invoice, Nota &amp; Tanda Terima by Agasta Studio</title>
-<script src="admob-config.js"></script>
 <style>
 :root{
   --ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;
@@ -23,9 +22,6 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
-body.has-ad-banner .content{padding-bottom:136px}
-body.has-ad-banner .tabbar{bottom:58px}
-body.has-ad-banner .toast{bottom:148px}
 button{font:inherit}
 h1,h2,h3{margin:0}
 
@@ -550,39 +546,26 @@ table.p-tbl{width:100%;border-collapse:collapse}
       </div>
 
       <div class="card" style="max-width:680px">
-        <h3><span class="n">2</span>Pengaturan Android, Google Play Store &amp; AdMob</h3>
-        <p class="sub" style="font-size:12.5px;margin-bottom:10px">Masukkan ID AdMob Anda lalu klik <b>Unduh android-config.json</b> untuk diunggah ke repositori GitHub sebelum build <b>.aab</b> Play Store.</p>
+        <h3><span class="n">2</span>Pengaturan Build Android (Google Play Store)</h3>
+        <p class="sub" style="font-size:12.5px;margin-bottom:10px">Ubah versi atau Package Name lalu klik <b>Unduh android-config.json</b> untuk diunggah ke root repositori GitHub sebelum build <b>.aab</b> Play Store.</p>
         <div class="g2">
-          <div class="field"><label>Package Name (Application ID)</label><input id="adAppPkg" placeholder="com.agastastudio.invoicemaker"></div>
-          <div class="field"><label>Nama Aplikasi Android</label><input id="adAppName" placeholder="Invoice Maker"></div>
-          <div class="field"><label>Version Name</label><input id="adVerName" placeholder="1.1.0"></div>
-          <div class="field"><label>Version Code (naikkan tiap update)</label><input type="number" id="adVerCode" min="1" step="1" placeholder="2"></div>
+          <div class="field"><label>Package Name (Application ID)</label><input id="andAppPkg" placeholder="com.agastastudio.invoicemaker"></div>
+          <div class="field"><label>Nama Aplikasi Android</label><input id="andAppName" placeholder="Invoice Maker"></div>
+          <div class="field"><label>Version Name</label><input id="andVerName" placeholder="1.1.1"></div>
+          <div class="field"><label>Version Code (naikkan tiap update)</label><input type="number" id="andVerCode" min="1" step="1" placeholder="3"></div>
         </div>
-        <div class="field"><label>AdMob App ID (wajib untuk AndroidManifest)</label><input id="adMobAppId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx~xxxxxxxxxx"></div>
-        <div class="g2">
-          <div class="field"><label>AdMob Banner Unit ID</label><input id="adBannerId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx"></div>
-          <div class="field"><label>AdMob Interstitial Unit ID</label><input id="adInterId" placeholder="ca-app-pub-xxxxxxxxxxxxxxxx/xxxxxxxxxx"></div>
-        </div>
-        <div class="g2">
-          <div class="field"><label>Tampil Interstitial tiap berapa kali cetak/simpan</label><input type="number" id="adInterEvery" min="1" step="1" placeholder="3"></div>
-          <div class="field"><label>URL Kebijakan Privasi (Play Store)</label><input id="adPrivacyUrl" placeholder="https://domainanda/privacy-policy.html"></div>
-        </div>
-        <div class="btns" style="margin-top:10px;gap:16px">
-          <label class="sw"><input type="checkbox" id="adEnabled"><span>Aktifkan iklan AdMob di Android</span></label>
-          <label class="sw"><input type="checkbox" id="adTesting"><span>Mode Tes (Test Ads — matikan sebelum rilis Play Store)</span></label>
-        </div>
+        <div class="field"><label>URL Kebijakan Privasi (Play Store)</label><input id="andPrivacyUrl" placeholder="https://domainanda/privacy-policy.html"></div>
         <div class="btns" style="margin-top:14px">
-          <button class="btn" id="saveAdmob" type="button">Simpan pengaturan AdMob</button>
+          <button class="btn" id="saveAndroidCfg" type="button">Simpan pengaturan Android</button>
           <button class="btn sec" id="dlAndroidCfg" type="button">Unduh android-config.json</button>
           <a class="btn ghost" href="privacy-policy.html" target="_blank" rel="noopener">Lihat Kebijakan Privasi</a>
         </div>
         <ul class="checklist">
           <li><b>Target SDK 35 (Android 15):</b> sudah diatur otomatis oleh <code>scripts/patch-android.js</code>.</li>
-          <li><b>Format Play Store (.aab):</b> otomatis dibuat di GitHub Actions setelah Secrets Keystore diisi.</li>
-          <li><b>Test Mode:</b> gunakan ID tes saat uji coba, matikan <i>Mode Tes</i> dan isi ID produksi Anda sebelum upload ke Play Console.</li>
-          <li><b>app-ads.txt:</b> edit file <code>www/app-ads.txt</code> dengan Publisher ID AdMob Anda agar verifikasi Play Store lolos.</li>
+          <li><b>Format Play Store (.aab):</b> otomatis dibuat di GitHub Actions setelah 4 Secrets Keystore diisi.</li>
+          <li><b>100% Offline &amp; Bebas Iklan:</b> tidak mengumpulkan data pengguna, mempermudah pengisian formulir Data Safety Play Console.</li>
         </ul>
-        <p class="sub" style="font-size:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px">Invoice, Nota &amp; Tanda Terima Maker by Agasta Studio &middot; versi 1.1.0</p>
+        <p class="sub" style="font-size:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px">Invoice, Nota &amp; Tanda Terima Maker by Agasta Studio &middot; versi 1.1.1</p>
       </div>
     </section>
 
@@ -641,23 +624,15 @@ var store={
   get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 };
-var DEF_ANDROID=Object.assign({
+var DEF_ANDROID={
   appId:'com.agastastudio.invoicemaker',
   appName:'Invoice Maker',
-  versionName:'1.1.0',
-  versionCode:2,
+  versionName:'1.1.1',
+  versionCode:3,
   targetSdkVersion:35,
   minSdkVersion:23,
-  privacyPolicyUrl:'https://evicantik11191-droid.github.io/invoicemaker/privacy-policy.html',
-  admob:{
-    enabled:true,
-    testingMode:true,
-    appId:'ca-app-pub-3940256099942544~3347511713',
-    bannerId:'ca-app-pub-3940256099942544/6300978111',
-    interstitialId:'ca-app-pub-3940256099942544/1033173712',
-    interstitialEveryNPrints:3
-  }
-},window.APP_ANDROID_CONFIG||{});
+  privacyPolicyUrl:'https://evicantik11191-droid.github.io/invoicemaker/privacy-policy.html'
+};
 
 function loadSettings(){
   var base={name:'',address:'',phone:'',email:'',city:'',logo:'',stamp:'',sign:'',signer:'',signerTitle:'',
@@ -671,7 +646,6 @@ function loadSettings(){
   if(!merged.stamp&&sAssets.stamp)merged.stamp=sAssets.stamp;
   if(!merged.sign&&sAssets.sign)merged.sign=sAssets.sign;
   merged.androidCfg=Object.assign({},DEF_ANDROID,merged.androidCfg||{});
-  merged.androidCfg.admob=Object.assign({},DEF_ANDROID.admob,(merged.androidCfg&&merged.androidCfg.admob)||{});
   return merged;
 }
 var settings=loadSettings();
@@ -824,81 +798,12 @@ function blank(dt){
 }
 function clone(o){return JSON.parse(JSON.stringify(o))}
 
-/* ---------- AdMob Android Bridge ---------- */
-var admobState={inited:false,bannerShown:false,actionCount:0};
-function getAdCfg(){
-  return (settings.androidCfg&&settings.androidCfg.admob)||DEF_ANDROID.admob;
-}
-function isAndroidNative(){
-  var C=window.Capacitor;
-  return !!(C&&C.getPlatform&&C.getPlatform()==='android'&&C.Plugins&&C.Plugins.AdMob);
-}
-function initAdMob(){
-  var cfg=getAdCfg();
-  if(!cfg.enabled||!isAndroidNative()||admobState.inited)return;
-  var AdMob=window.Capacitor.Plugins.AdMob;
-  admobState.inited=true;
-  AdMob.initialize({
-    initializeForTesting:!!cfg.testingMode
-  }).then(function(){
-    showAdBanner();
-    prepareInterstitial();
-  }).catch(function(){});
-}
-function showAdBanner(){
-  var cfg=getAdCfg();
-  if(!cfg.enabled||!cfg.bannerId||!isAndroidNative())return;
-  var AdMob=window.Capacitor.Plugins.AdMob;
-  AdMob.showBanner({
-    adId:cfg.bannerId,
-    adSize:'ADAPTIVE_BANNER',
-    position:'BOTTOM_CENTER',
-    margin:0,
-    isTesting:!!cfg.testingMode
-  }).then(function(){
-    admobState.bannerShown=true;
-    document.body.classList.add('has-ad-banner');
-  }).catch(function(){});
-}
-function hideAdBanner(){
-  if(!admobState.bannerShown||!isAndroidNative())return;
-  window.Capacitor.Plugins.AdMob.hideBanner().catch(function(){});
-  document.body.classList.remove('has-ad-banner');
-}
-function resumeAdBanner(){
-  var cfg=getAdCfg();
-  if(!cfg.enabled||!isAndroidNative())return;
-  if(admobState.bannerShown){
-    window.Capacitor.Plugins.AdMob.resumeBanner().then(function(){
-      document.body.classList.add('has-ad-banner');
-    }).catch(function(){});
-  }
-}
-function prepareInterstitial(){
-  var cfg=getAdCfg();
-  if(!cfg.enabled||!cfg.interstitialId||!isAndroidNative())return;
-  window.Capacitor.Plugins.AdMob.prepareInterstitial({
-    adId:cfg.interstitialId,
-    isTesting:!!cfg.testingMode
-  }).catch(function(){});
-}
-function maybeShowInterstitial(){
-  var cfg=getAdCfg();
-  if(!cfg.enabled||!cfg.interstitialId||!isAndroidNative())return;
-  var every=Math.max(1,parseInt(cfg.interstitialEveryNPrints,10)||3);
-  admobState.actionCount++;
-  if(admobState.actionCount%every!==0)return;
-  window.Capacitor.Plugins.AdMob.showInterstitial()
-    .then(function(){prepareInterstitial()})
-    .catch(function(){prepareInterstitial()});
-}
-
 /* ---------- Navigasi ---------- */
 var NAV=[
   {v:'home',t:'Beranda',i:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'},
   {v:'editor',t:'Buat Dokumen',i:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>'},
   {v:'list',t:'Daftar',i:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'},
-  {v:'settings',t:'Profil & AdMob',i:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>'}
+  {v:'settings',t:'Profil',i:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>'}
 ];
 function buildNav(){
   ['navSide','navTab'].forEach(function(id){
@@ -1312,7 +1217,6 @@ function saveInvoice(){
   if(idx>=0)invoices[idx]=copy;else invoices.unshift(copy);
   if(store.set('im_invoices',invoices)){
     toast((DOC_META[cur.docType]||DOC_META.invoice).label+' tersimpan');
-    maybeShowInterstitial();
     return true;
   }
   toast('Gagal menyimpan dokumen: penyimpanan penuh.');
@@ -1322,14 +1226,7 @@ function doPrint(){
   renderPreview();
   var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.PrintPlugin;
   if(P&&C.getPlatform&&C.getPlatform()==='android'){
-    hideAdBanner();
-    P.print({name:cur.number||'Dokumen'}).then(function(){
-      resumeAdBanner();
-      maybeShowInterstitial();
-    }).catch(function(){
-      resumeAdBanner();
-      window.print();
-    });
+    P.print({name:cur.number||'Dokumen'}).catch(function(){window.print()});
   }else{window.print()}
 }
 function newDoc(dt){
@@ -1455,7 +1352,7 @@ $('importFile').onchange=function(){
   r.readAsText(f);inp.value='';
 };
 
-/* ---------- Profil & Pengaturan Android / AdMob ---------- */
+/* ---------- Profil & Pengaturan Android ---------- */
 function fillSettings(){
   $('sName').value=settings.name||'';$('sAddress').value=settings.address||'';
   $('sPhone').value=settings.phone||'';$('sEmail').value=settings.email||'';
@@ -1465,18 +1362,12 @@ function fillSettings(){
   $('sPrefixReceipt').value=settings.prefixReceipt||'TTR';
   $('sTax').value=settings.tax||0;
   $('sNotes').value=settings.notes||'';
-  var ac=settings.androidCfg||DEF_ANDROID,am=ac.admob||DEF_ANDROID.admob;
-  $('adAppPkg').value=ac.appId||'com.agastastudio.invoicemaker';
-  $('adAppName').value=ac.appName||'Invoice Maker';
-  $('adVerName').value=ac.versionName||'1.1.0';
-  $('adVerCode').value=ac.versionCode||2;
-  $('adMobAppId').value=am.appId||'';
-  $('adBannerId').value=am.bannerId||'';
-  $('adInterId').value=am.interstitialId||'';
-  $('adInterEvery').value=am.interstitialEveryNPrints||3;
-  $('adPrivacyUrl').value=ac.privacyPolicyUrl||'';
-  $('adEnabled').checked=!!am.enabled;
-  $('adTesting').checked=!!am.testingMode;
+  var ac=settings.androidCfg||DEF_ANDROID;
+  $('andAppPkg').value=ac.appId||'com.agastastudio.invoicemaker';
+  $('andAppName').value=ac.appName||'Invoice Maker';
+  $('andVerName').value=ac.versionName||'1.1.1';
+  $('andVerCode').value=ac.versionCode||3;
+  $('andPrivacyUrl').value=ac.privacyPolicyUrl||'';
 }
 
 function readAndSaveProfile(showToast){
@@ -1518,27 +1409,19 @@ var profTimer;
 
 function readAndroidCfg(){
   settings.androidCfg={
-    appId:$('adAppPkg').value.trim()||'com.agastastudio.invoicemaker',
-    appName:$('adAppName').value.trim()||'Invoice Maker',
-    versionName:$('adVerName').value.trim()||'1.1.0',
-    versionCode:Math.max(1,parseInt($('adVerCode').value,10)||1),
+    appId:$('andAppPkg').value.trim()||'com.agastastudio.invoicemaker',
+    appName:$('andAppName').value.trim()||'Invoice Maker',
+    versionName:$('andVerName').value.trim()||'1.1.1',
+    versionCode:Math.max(1,parseInt($('andVerCode').value,10)||1),
     targetSdkVersion:35,
     minSdkVersion:23,
-    privacyPolicyUrl:$('adPrivacyUrl').value.trim(),
-    admob:{
-      enabled:$('adEnabled').checked,
-      testingMode:$('adTesting').checked,
-      appId:$('adMobAppId').value.trim()||'ca-app-pub-3940256099942544~3347511713',
-      bannerId:$('adBannerId').value.trim(),
-      interstitialId:$('adInterId').value.trim(),
-      interstitialEveryNPrints:Math.max(1,parseInt($('adInterEvery').value,10)||3)
-    }
+    privacyPolicyUrl:$('andPrivacyUrl').value.trim()
   };
   return settings.androidCfg;
 }
-$('saveAdmob').onclick=function(){
+$('saveAndroidCfg').onclick=function(){
   readAndroidCfg();
-  if(saveSettings(false))toast('Pengaturan Android & AdMob tersimpan');
+  if(saveSettings(false))toast('Pengaturan Android tersimpan');
 };
 $('dlAndroidCfg').onclick=function(){
   var cfg=readAndroidCfg();
@@ -1553,7 +1436,6 @@ $('dlAndroidCfg').onclick=function(){
 buildNav();buildThemePicker();buildAssets();initSigPad();fillSettings();
 cur=blank('invoice');fillForm();
 show('home');
-initAdMob();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 }
