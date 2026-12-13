@@ -102,8 +102,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | tr -d '
- ' | base64 -d > "$GITHUB_WORKSPACE/upload-keystore.jks"
+            echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$GITHUB_WORKSPACE/upload-keystore.jks"
             echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
           else
             echo "Keystore belum diisi di Secrets, melewati build signed AAB."
