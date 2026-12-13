@@ -1,8 +1,8 @@
 {
   "appId": "com.agastastudio.invoicemaker",
   "appName": "Invoice Maker",
-  "versionName": "1.1.1",
-  "versionCode": 3,
+  "versionName": "1.2.0",
+  "versionCode": 4,
   "targetSdkVersion": 35,
   "minSdkVersion": 23,
   "privacyPolicyUrl": "https://evicantik11191-droid.github.io/invoicemaker/privacy-policy.html"
